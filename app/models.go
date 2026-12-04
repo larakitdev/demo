@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	larakit "github.com/larakitdev/larakit/go"
+	larakit "github.com/larakitdev/larakit-go"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"

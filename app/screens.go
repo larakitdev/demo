@@ -7,8 +7,8 @@ import (
 	"slices"
 	"time"
 
-	larakit "github.com/larakitdev/larakit/go"
-	"github.com/larakitdev/larakit/go/action"
+	larakit "github.com/larakitdev/larakit-go"
+	"github.com/larakitdev/larakit-go/action"
 	"go.laravel.com/model"
 )
 
