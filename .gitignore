@@ -1,0 +1,4 @@
+.demo/
+/demo
+go.work
+go.work.sum

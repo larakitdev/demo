@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Larakit</title>
+  <g id="larakit-ikon-renkli">
+    <path d="M325.282 376 L325.282 216 L256 256 L256 336 Z M117.436 176 L117.436 416 L186.718 456 L186.718 216 Z" fill="#1dbf78"/>
+    <path d="M325.282 216 L325.282 376 L394.564 336 L394.564 96 L325.282 136 L256 176 L186.718 216 L186.718 456 L256 416 L256 256 Z" fill="#0e8a55"/>
+    <path d="M394.564 96 L325.282 56 L256 96 L186.718 136 L117.436 176 L186.718 216 L256 176 L325.282 136 Z" fill="#6be8ac"/>
+  </g>
+  <g id="larakit-yazi-renkli">
+  </g>
+  <g id="larakit-yatay-renkli">
+  </g>
+  <g id="larakit-dikey-renkli">
+  </g>
+  <g id="larakit-ikon-koyu">
+  </g>
+  <g id="larakit-yazi-koyu">
+  </g>
+  <g id="larakit-yatay-koyu">
+  </g>
+  <g id="larakit-dikey-koyu">
+  </g>
+  <g id="larakit-ikon-siyah">
+  </g>
+  <g id="larakit-yazi-siyah">
+  </g>
+  <g id="larakit-yatay-siyah">
+  </g>
+  <g id="larakit-dikey-siyah">
+  </g>
+  <g id="larakit-ikon-beyaz">
+  </g>
+  <g id="larakit-yazi-beyaz">
+  </g>
+  <g id="larakit-yatay-beyaz">
+  </g>
+  <g id="larakit-dikey-beyaz">
+  </g>
+</svg>

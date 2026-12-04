@@ -1,0 +1,52 @@
+<img src="https://raw.githubusercontent.com/larakitdev/larakit/main/docs/images/icon.svg" alt="" width="64">
+
+# Larakit demo
+
+A full demo app built with [Larakit](https://github.com/larakitdev/larakit), the admin panel for Laravel Go and
+Laravel Rust. It is a coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts,
+customers and the team. The login page fills in the demo account, so visitors only press "Sign in".
+
+```bash
+./demo-run.sh
+```
+
+It needs Go 1.27.4 or later. Then open <http://127.0.0.1:8765>. The demo account is `demo@larakit.dev` with the password `password`.
+
+## Putting it online
+
+Everyone shares one account and one database, so the demo protects itself:
+
+- **It starts over.** Every hour, the data goes back to how it started and uploaded photos are removed. The team
+  stays, so nobody is signed out. `LARAKIT_DEMO_RESET` changes how often, such as `30m`; `0` never resets.
+- **Tables have a ceiling.** A table takes only a few dozen rows more than it starts with. "New" goes away when it
+  is full, and the forms that add a category, brand or customer from a select say so.
+- **Writes are limited.** Each address may save, delete or run an action 30 times a minute and 300 times a day.
+  Reading is never limited. Signing in allows five wrong passwords a minute.
+- **Uploads are small.** A product photo is an image of 1 MB at most.
+- **Nobody manages the team.** The Team screen only lists people: the demo account can't add anyone or change a
+  password.
+
+Build it with `go build -o demo .`, and run it next to an `.env` file:
+
+```bash
+APP_KEY=base64:...            # openssl rand -base64 32
+APP_ENV=production
+APP_URL=https://demo.example.com
+DATABASE_URL=sqlite:demo.sqlite
+SERVER_HOST=127.0.0.1
+SERVER_PORT=8765
+LARAKIT_DEMO_PROXIES=127.0.0.1
+```
+
+Run `./demo migrate` once, then `./demo serve` behind your web server, which also handles HTTPS. Set
+`LARAKIT_DEMO_PROXIES` to the web server's address, such as `127.0.0.1`, so that the demo sees each visitor's own
+address; otherwise every visitor shares one limit. Run one `serve` process: each process resets the data on its own.
+
+## The code
+
+- [`app/screens.go`](app/screens.go): orders, products, categories, customers and the dashboard.
+- [`app/more.go`](app/more.go): brands, reviews, coupons, blog posts and the team.
+- [`app/seed.go`](app/seed.go): the panel, the tables and a year of data.
+- [`app/public.go`](app/public.go): the login page and what keeps the public demo safe.
+
+MIT license. Laravel is a trademark of Laravel Holdings Inc. Larakit is an independent project.
