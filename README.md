@@ -6,11 +6,13 @@ A full demo app built with [Larakit](https://github.com/larakitdev/larakit), adm
 coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts, customers
 and the team. The login page fills in the demo account, so visitors only press "Sign in".
 
+Try it online at **[demo.larakit.com](https://demo.larakit.com)**, or run it on your machine:
+
 ```bash
 ./demo-run.sh
 ```
 
-It needs Go 1.27.4 or later. Then open <http://127.0.0.1:8765>. The demo account is `demo@larakit.dev` with the password `password`.
+It needs Go 1.27.3 or later. Then open <http://127.0.0.1:8765>. The demo account is `demo@larakit.dev` with the password `password`.
 
 ## Putting it online
 
