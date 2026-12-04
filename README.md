@@ -12,7 +12,7 @@ Try it online at **[demo.larakit.com](https://demo.larakit.com)**, or run it on 
 ./demo-run.sh
 ```
 
-It needs Go 1.27.3 or later. Then open <http://127.0.0.1:8765>. The demo account is `demo@larakit.dev` with the password `password`.
+It needs Go 1.27.4 or later. Then open <http://127.0.0.1:8765>. The demo account is `demo@larakit.dev` with the password `password`.
 
 ## Putting it online
 
