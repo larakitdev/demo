@@ -177,5 +177,6 @@ func reset(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	resetSettings()
 	return storage.From(ctx).DeleteDirectory(ctx, "products")
 }

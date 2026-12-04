@@ -4,7 +4,7 @@
 
 A full demo app built with [Larakit](https://github.com/larakitdev/larakit), admin panels for Laravel. It is a
 coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts, customers
-and the team. The login page fills in the demo account, so visitors only press "Sign in".
+and the team, with a settings page and an order history for each customer. The login page fills in the demo account, so visitors only press "Sign in".
 
 Try it online at **[demo.larakit.com](https://demo.larakit.com)**, or run it on your machine:
 
@@ -18,7 +18,7 @@ It needs Go 1.27.4 or later. Then open <http://127.0.0.1:8765>. The demo account
 
 Everyone shares one account and one database, so the demo protects itself:
 
-- **It starts over.** Every hour, the data goes back to how it started and uploaded photos are removed. The team
+- **It starts over.** Every hour, the data and the settings go back to how they started and uploaded photos are removed. The team
   stays, so nobody is signed out. `LARAKIT_DEMO_RESET` changes how often, such as `30m`; `0` never resets.
 - **Tables have a ceiling.** A table takes only a few dozen rows more than it starts with. "New" goes away when it
   is full, and the forms that add a category, brand or customer from a select say so.

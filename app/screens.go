@@ -14,6 +14,7 @@ import (
 
 func Orders() *larakit.Resource[Order] {
 	return larakit.For[Order]("orders", "Orders").Icon("cart").Group("Shop").GloballySearchable().
+		NavigationBadge(pendingOrders).
 		Columns(
 			larakit.Text("number", "Order").Sortable().Searchable().Copyable().NoWrap(),
 			larakit.Text("customer.name", "Customer").Searchable().Description("customer.email"),
@@ -176,6 +177,7 @@ func Customers() *larakit.Resource[Customer] {
 				larakit.Select("country", "Country", countries...).Searchable().Clearable(),
 			).Columns(2),
 		).
+		RecordPages(customerOrders()).
 		Filters(larakit.SelectFilter[Customer]("country", "Country", choices(countries)...).Multiple()).
 		Deletable().
 		// A customer with orders stays, so the orders keep their customer.

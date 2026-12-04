@@ -54,6 +54,7 @@ func Options() laravel.Options {
 				Posts(),
 				Customers(), Team(),
 			},
+			Pages:     []*larakit.Page{Settings()},
 			Dashboard: dashboard(),
 			Dates:     30,
 			User: func(r *web.Request) *larakit.Visitor {
