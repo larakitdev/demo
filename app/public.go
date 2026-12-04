@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/larakitdev/demo/app/admin"
 	"github.com/larakitdev/demo/app/models"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -136,5 +137,7 @@ func reset(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	admin.ResetSettings()
+	admin.ResetUIKit()
 	return storage.From(ctx).DeleteDirectory(ctx, "products")
 }

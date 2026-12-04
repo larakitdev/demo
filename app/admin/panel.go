@@ -28,7 +28,9 @@ func Panel() *larakit.Panel {
 			Customers(), Team(),
 		},
 		Dashboard:     dashboard(),
+		Pages:         []*larakit.Page{Settings(), UIKit()},
 		Dates:         30,
+		Locale:        os.Getenv("LARAKIT_LOCALE"),
 		Notifications: notifications(),
 		User: func(r *web.Request) *larakit.Visitor {
 			if u := auth.User[models.User](r); u != nil {

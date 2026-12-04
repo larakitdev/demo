@@ -28,6 +28,7 @@ func statusLabels() map[string]string {
 
 func Orders() *larakit.Resource[models.Order] {
 	return larakit.For[models.Order]("orders", "Orders").Icon("cart").Group("Shop").GloballySearchable().
+		NavigationBadge(pendingOrders).
 		Columns(
 			larakit.Text("number", "Order").Sortable().Searchable().Copyable().NoWrap(),
 			larakit.Text("customer.name", "Customer").Searchable().Description("customer.email"),
@@ -93,4 +94,8 @@ func fillOrder(in models.OrderInput, o *models.Order) {
 		o.PlacedAt = time.Now().UTC()
 		o.Number = fmt.Sprintf("ORD-%d", o.PlacedAt.UnixMilli()%1000000+100000)
 	}
+}
+
+func pendingOrders(ctx context.Context) (int, error) {
+	return model.Query[models.Order]().WhereEq("status", "pending").Count(ctx)
 }
