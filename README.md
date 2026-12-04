@@ -61,9 +61,9 @@ address; otherwise every visitor shares one limit. Run one `serve` process: each
 
 ## The code
 
-- [`app/screens.go`](app/screens.go): orders, products, categories, customers and the dashboard.
-- [`app/more.go`](app/more.go): brands, reviews, coupons, blog posts and the team.
-- [`app/seed.go`](app/seed.go): the panel, the tables and a year of data.
+- [`app/admin/`](app/admin): the panel, the dashboard, notifications, and one file per screen (`orders.go`, `products.go`, `categories.go`, `brands.go`, `reviews.go`, `coupons.go`, `posts.go`, `customers.go`, `team.go`).
+- [`app/models/models.go`](app/models/models.go): the models and the input rules.
+- [`app/seed.go`](app/seed.go): the migrations, the tables and a year of data.
 - [`app/public.go`](app/public.go): the login page and what keeps the public demo safe.
 
 MIT license. Laravel is a trademark of Laravel Holdings Inc. Larakit is an independent project.

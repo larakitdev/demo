@@ -1,14 +1,8 @@
-// Package app is Larakit Shop: an admin panel for a small online store, with orders, products,
-// reviews, coupons, a blog and the team. People sign in with the demo account, which the login
-// page fills in. As a public demo, it resets its data every hour and limits what visitors may add.
-package app
+package models
 
 import (
-	"context"
 	"time"
 
-	larakit "github.com/larakitdev/larakit-go"
-	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 )
@@ -124,18 +118,7 @@ type Order struct {
 	Customer *Customer `model:"belongs_to"`
 }
 
-// The steps of an order, in order.
-var statuses = []larakit.Choice{
-	{Value: "pending", Label: "Pending", Description: "Waiting for payment"},
-	{Value: "paid", Label: "Paid", Description: "Ready to pack and ship"},
-	{Value: "shipped", Label: "Shipped", Description: "On its way"},
-	{Value: "delivered", Label: "Delivered"},
-	{Value: "cancelled", Label: "Cancelled"},
-}
-
-var statusColors = map[string]string{"pending": "warning", "paid": "info", "shipped": "primary", "delivered": "success", "cancelled": "gray"}
-
-var countries = []string{"Germany", "France", "Netherlands", "Spain", "Turkey", "United Kingdom", "United States"}
+var Countries = []string{"Germany", "France", "Netherlands", "Spain", "Turkey", "United Kingdom", "United States"}
 
 type CustomerInput struct {
 	Name    string `json:"name"`
@@ -151,11 +134,11 @@ func (f *CustomerInput) Rules() validation.Rules {
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(150)),
 		rule.Field(&f.Phone, rule.Max(30)),
 		rule.Field(&f.City, rule.Max(60)),
-		rule.Field(&f.Country, rule.In(countries...)),
+		rule.Field(&f.Country, rule.In(Countries...)),
 	)
 }
 
-func (in CustomerInput) fill(c *Customer) {
+func (in CustomerInput) Fill(c *Customer) {
 	c.Name, c.Email, c.Phone, c.City, c.Country = in.Name, in.Email, in.Phone, in.City, in.Country
 }
 
@@ -219,25 +202,6 @@ func (f *ShipInput) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Tracking, rule.Required, rule.Max(40)))
 }
 
-func addCategory(ctx context.Context, in CategoryInput) (larakit.Choice, error) {
-	if !room[Category](ctx) {
-		return larakit.Choice{}, errFull
-	}
-	c := Category{Name: in.Name}
-	err := model.Create(ctx, &c)
-	return larakit.Choice{Value: c.ID, Label: c.Name}, err
-}
-
-func addCustomer(ctx context.Context, in CustomerInput) (larakit.Choice, error) {
-	if !room[Customer](ctx) {
-		return larakit.Choice{}, errFull
-	}
-	var c Customer
-	in.fill(&c)
-	err := model.Create(ctx, &c)
-	return larakit.Choice{Value: c.ID, Label: c.Name}, err
-}
-
 type BrandInput struct {
 	Name    string `json:"name"`
 	Country string `json:"country"`
@@ -251,18 +215,6 @@ func (f *BrandInput) Rules() validation.Rules {
 		rule.Field(&f.Website, rule.Max(120)),
 	)
 }
-
-// The steps of a review: a new one waits until someone reads it.
-var reviewStatuses = []larakit.Choice{
-	{Value: "pending", Label: "Waiting"},
-	{Value: "approved", Label: "Approved"},
-	{Value: "rejected", Label: "Rejected"},
-}
-
-var reviewColors = map[string]string{"pending": "warning", "approved": "success", "rejected": "danger"}
-
-// stars shows a rating of 1 to 5.
-var stars = map[string]string{"1": "★☆☆☆☆", "2": "★★☆☆☆", "3": "★★★☆☆", "4": "★★★★☆", "5": "★★★★★"}
 
 type ReviewInput struct {
 	Status string `json:"status"`
@@ -296,14 +248,6 @@ func (f *CouponInput) Rules() validation.Rules {
 	)
 }
 
-var postStatuses = []larakit.Choice{
-	{Value: "draft", Label: "Draft"},
-	{Value: "scheduled", Label: "Scheduled"},
-	{Value: "published", Label: "Published"},
-}
-
-var postColors = map[string]string{"draft": "gray", "scheduled": "info", "published": "success"}
-
 type PostInput struct {
 	Title       string     `json:"title"`
 	UserID      int64      `json:"user_id"`
@@ -322,13 +266,4 @@ func (f *PostInput) Rules() validation.Rules {
 		rule.Field(&f.Body, rule.Max(20000)),
 		rule.Field(&f.Status, rule.Required, rule.In("draft", "scheduled", "published")),
 	)
-}
-
-func addBrand(ctx context.Context, in BrandInput) (larakit.Choice, error) {
-	if !room[Brand](ctx) {
-		return larakit.Choice{}, errFull
-	}
-	b := Brand{Name: in.Name, Country: in.Country, Website: in.Website}
-	err := model.Create(ctx, &b)
-	return larakit.Choice{Value: b.ID, Label: b.Name}, err
 }

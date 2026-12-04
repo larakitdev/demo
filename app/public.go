@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/larakitdev/demo/app/models"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
@@ -107,48 +108,6 @@ func limitWrites(r *web.Request, next web.Next) *web.Response {
 	}.Handle(r, next)
 }
 
-// Most rows a table may have: what the demo starts with, and a little room to try things.
-var most = map[string]int{
-	"customers": 300, "categories": 30, "brands": 30, "products": 100, "orders": 1700,
-	"reviews": 400, "coupons": 60, "posts": 60,
-}
-
-// room says whether a table may have one more row.
-func room[T any](ctx context.Context) bool {
-	var zero T
-	limit, ok := most[tableOf(zero)]
-	if !ok {
-		return true
-	}
-	n, err := model.Query[T]().Count(ctx)
-	return err == nil && n < limit
-}
-
-func tableOf(m any) string {
-	switch m.(type) {
-	case Customer:
-		return "customers"
-	case Category:
-		return "categories"
-	case Brand:
-		return "brands"
-	case Product:
-		return "products"
-	case Order:
-		return "orders"
-	case Review:
-		return "reviews"
-	case Coupon:
-		return "coupons"
-	case Post:
-		return "posts"
-	}
-	return ""
-}
-
-// errFull answers a form that adds to a full table.
-var errFull = &web.InputError{Fields: validation.Errors{{Field: "name", Messages: []string{"The demo is full. It starts over at the next reset."}}}}
-
 // resetEvery is how often the demo starts over: LARAKIT_DEMO_RESET, such as "30m". The default is an
 // hour, and "0" never resets.
 func resetEvery() string {
@@ -164,9 +123,9 @@ func resetEvery() string {
 func reset(ctx context.Context) error {
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		for _, empty := range []func(ctx context.Context) (int64, error){
-			model.Query[Review]().Delete, model.Query[Order]().Delete, model.Query[Post]().Delete,
-			model.Query[Product]().Delete, model.Query[Coupon]().Delete, model.Query[Customer]().Delete,
-			model.Query[Category]().Delete, model.Query[Brand]().Delete,
+			model.Query[models.Review]().Delete, model.Query[models.Order]().Delete, model.Query[models.Post]().Delete,
+			model.Query[models.Product]().Delete, model.Query[models.Coupon]().Delete, model.Query[models.Customer]().Delete,
+			model.Query[models.Category]().Delete, model.Query[models.Brand]().Delete,
 		} {
 			if _, err := empty(ctx); err != nil {
 				return err

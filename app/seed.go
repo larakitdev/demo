@@ -1,7 +1,6 @@
 package app
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"io/fs"
@@ -12,7 +11,8 @@ import (
 	"strings"
 	"time"
 
-	larakit "github.com/larakitdev/larakit-go"
+	"github.com/larakitdev/demo/app/admin"
+	"github.com/larakitdev/demo/app/models"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -36,35 +36,13 @@ func Options() laravel.Options {
 		Views:      pages,
 		Routes:     laravel.Routes{Web: routes},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
-			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(limitWrites))
+			m.Web.Append(auth.Session[models.User]{}, web.MiddlewareFunc(limitWrites))
 			// Behind a web server, the visitor's address comes from it: LARAKIT_DEMO_PROXIES=127.0.0.1.
 			if proxies := os.Getenv("LARAKIT_DEMO_PROXIES"); proxies != "" {
 				m.Proxies = strings.Split(proxies, ",")
 			}
 		},
-		Packages: []laravel.Package{&larakit.Panel{
-			Name: "Larakit", Path: "/admin",
-			Access: func(r *web.Request) bool { return auth.Check(r) },
-			Login:  "/login",
-			Logout: auth.Logout,
-			Logo:   "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
-			Screens: []larakit.Screen{
-				Orders(), Products(), Categories(), Brands(),
-				Reviews(), Coupons(),
-				Posts(),
-				Customers(), Team(),
-			},
-			Dashboard: dashboard(),
-			Dates:     30,
-			User: func(r *web.Request) *larakit.Visitor {
-				if u := auth.User[User](r); u != nil {
-					return &larakit.Visitor{Name: u.Name, Detail: u.Email}
-				}
-				return nil
-			},
-			Links:  []larakit.Link{{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"}},
-			Layout: larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
-		}},
+		Packages: []laravel.Package{admin.Panel()},
 	}
 	if every, err := time.ParseDuration(resetEvery()); err == nil && every > 0 {
 		options.Ticks = []laravel.Tick{{
@@ -181,7 +159,7 @@ var (
 		"Spain": {"Madrid", "Valencia", "Barcelona"}, "Turkey": {"İstanbul", "İzmir", "Ankara"}, "United Kingdom": {"London", "Leeds", "Bristol"},
 		"United States": {"New York", "Austin", "Seattle", "Chicago"},
 	}
-	brands = []Brand{
+	brands = []models.Brand{
 		{Name: "Larakit Roasters", Country: "Netherlands", Website: "https://github.com/larakitdev/larakit"},
 		{Name: "Hario", Country: "Japan", Website: "hario.example"},
 		{Name: "Fellow", Country: "United States", Website: "fellow.example"},
@@ -208,7 +186,7 @@ var (
 		"Accessories": {{"Barista Scale", 7, 49.00}, {"Milk Frother", 3, 39.00}, {"Cleaning Tablets, 60 pcs", 0, 11.00},
 			{"Knock Box", 7, 29.00}, {"Tamper, 58 mm", 7, 35.00}},
 	}
-	team = []User{
+	team = []models.User{
 		{Name: "Demo Admin", Email: demoEmail, Role: "admin"},
 		{Name: "Selin Aydın", Email: "selin@shop.test", Role: "admin"},
 		{Name: "Tom Becker", Email: "tom@shop.test", Role: "editor"},
@@ -243,7 +221,7 @@ func fill(ctx context.Context) error {
 	ago := func(days float64) time.Time { return now.Add(-time.Duration(days * float64(24*time.Hour))) }
 
 	// The team stays when the demo starts over, so that people stay signed in.
-	members, err := model.Query[User]().OrderBy("id").Get(ctx)
+	members, err := model.Query[models.User]().OrderBy("id").Get(ctx)
 	if err != nil {
 		return err
 	}
@@ -266,7 +244,7 @@ func fill(ctx context.Context) error {
 	}
 
 	// Customers join through the year, a few more each month.
-	var customers []Customer
+	var customers []models.Customer
 	used := map[string]bool{}
 	for i := 0; len(customers) < 220; i++ {
 		first, last := firstNames[r.IntN(len(firstNames))], lastNames[r.IntN(len(lastNames))]
@@ -274,8 +252,8 @@ func fill(ctx context.Context) error {
 			continue
 		}
 		used[first+last] = true
-		country := countries[r.IntN(len(countries))]
-		c := Customer{
+		country := models.Countries[r.IntN(len(models.Countries))]
+		c := models.Customer{
 			Name: first + " " + last, Email: plain.Replace(strings.ToLower(fmt.Sprintf("%s.%s@example.com", first, last))),
 			Phone: fmt.Sprintf("+%d %03d %04d", 30+r.IntN(60), r.IntN(1000), r.IntN(10000)), Country: country,
 			City: cities[country][r.IntN(len(cities[country]))], CreatedAt: ago(365 * (1 - math.Sqrt(r.Float64()))),
@@ -283,7 +261,7 @@ func fill(ctx context.Context) error {
 		c.UpdatedAt = c.CreatedAt
 		customers = append(customers, c)
 	}
-	slices.SortFunc(customers, func(a, b Customer) int { return a.CreatedAt.Compare(b.CreatedAt) })
+	slices.SortFunc(customers, func(a, b models.Customer) int { return a.CreatedAt.Compare(b.CreatedAt) })
 	if err := model.CreateMany(ctx, customers); err != nil {
 		return err
 	}
@@ -292,14 +270,14 @@ func fill(ctx context.Context) error {
 	if err := model.CreateMany(ctx, madeBrands); err != nil {
 		return err
 	}
-	var products []Product
+	var products []models.Product
 	for _, name := range categoryOrder {
-		c := Category{Name: name}
+		c := models.Category{Name: name}
 		if err := model.Create(ctx, &c); err != nil {
 			return err
 		}
 		for _, item := range catalog[name] {
-			products = append(products, Product{
+			products = append(products, models.Product{
 				CategoryID: c.ID, BrandID: madeBrands[item.brand].ID, Name: item.name, Price: item.price, Active: r.IntN(12) > 0,
 				SKU:         fmt.Sprintf("%s-%03d", strings.ToUpper(name[:3]), 100+len(products)),
 				Description: "A favourite of our regulars. Ships within two working days.",
@@ -313,7 +291,7 @@ func fill(ctx context.Context) error {
 	}
 
 	// Orders: more each month as the shop grows, more at the weekend and in December.
-	var orders []Order
+	var orders []models.Order
 	for day := 364; day >= 0; day-- {
 		when := ago(float64(day))
 		perDay := 2.2 + 3.2*float64(365-day)/365
@@ -329,7 +307,7 @@ func fill(ctx context.Context) error {
 		for range int(perDay + r.Float64()*2 - 0.5) {
 			age := float64(day) + r.Float64()
 			// Only people who were customers by then.
-			joined, _ := slices.BinarySearchFunc(customers, ago(age), func(c Customer, t time.Time) int { return c.CreatedAt.Compare(t) })
+			joined, _ := slices.BinarySearchFunc(customers, ago(age), func(c models.Customer, t time.Time) int { return c.CreatedAt.Compare(t) })
 			customer := customers[r.IntN(max(joined, 8))]
 			// Old orders have arrived; new ones are on their way or not paid yet.
 			status := "delivered"
@@ -347,7 +325,7 @@ func fill(ctx context.Context) error {
 			for range 1 + r.IntN(3) {
 				total += products[r.IntN(len(products))].Price * float64(1+r.IntN(2))
 			}
-			o := Order{
+			o := models.Order{
 				Number: fmt.Sprintf("ORD-%d", 10001+len(orders)), CustomerID: customer.ID, Status: status,
 				Total: float64(int(total*100)) / 100, PlacedAt: ago(age),
 			}
@@ -362,7 +340,7 @@ func fill(ctx context.Context) error {
 		return err
 	}
 
-	var reviews []Review
+	var reviews []models.Review
 	for range 340 {
 		rating := []int64{5, 5, 5, 5, 4, 4, 4, 3, 3, 2, 1}[r.IntN(11)]
 		titles := reviewTitles[rating]
@@ -374,7 +352,7 @@ func fill(ctx context.Context) error {
 		case rating == 1 && r.IntN(2) == 0:
 			status = "rejected"
 		}
-		v := Review{
+		v := models.Review{
 			ProductID: products[r.IntN(len(products))].ID, CustomerID: customers[r.IntN(len(customers))].ID,
 			Rating: rating, Title: titles[r.IntN(len(titles))], Status: status,
 			Body:      "I ordered this a few weeks ago and have used it every day since. " + titles[r.IntN(len(titles))] + ".",
@@ -387,10 +365,10 @@ func fill(ctx context.Context) error {
 		return err
 	}
 
-	var coupons []Coupon
+	var coupons []models.Coupon
 	for i, code := range []string{"WELCOME10", "SPRING15", "SUMMER20", "AUTUMN15", "BLACKFRIDAY", "XMAS25", "FREESHIP", "LOYAL5",
 		"NEWSLETTER", "VIP30", "BREW10", "TEA4TWO", "GIFT20", "STUDENT15"} {
-		c := Coupon{
+		c := models.Coupon{
 			Code: code, Kind: []string{"percent", "percent", "fixed"}[i%3], Amount: float64([]int{5, 10, 15, 20, 25, 30}[r.IntN(6)]),
 			MaxUses: int64([]int{0, 100, 250, 500}[r.IntN(4)]), Active: i%5 != 4, CreatedAt: ago(float64(30 + r.IntN(300))),
 		}
@@ -410,9 +388,9 @@ func fill(ctx context.Context) error {
 		return err
 	}
 
-	var posts []Post
+	var posts []models.Post
 	for i, title := range postTitles {
-		p := Post{
+		p := models.Post{
 			UserID: members[(i%(len(members)-1))+1].ID, Title: title, Status: "published", Featured: i%7 == 2,
 			Excerpt: "Notes from our roastery: " + strings.ToLower(title[:1]) + title[1:] + ".",
 			Body:    "We wrote this for everyone who wants a better cup at home.\n\nStart with fresh beans, clean water and a little patience.",
