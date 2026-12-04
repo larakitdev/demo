@@ -2,9 +2,9 @@
 
 # Larakit demo
 
-A full demo app built with [Larakit](https://github.com/larakitdev/larakit), the admin panel for Laravel Go and
-Laravel Rust. It is a coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts,
-customers and the team. The login page fills in the demo account, so visitors only press "Sign in".
+A full demo app built with [Larakit](https://github.com/larakitdev/larakit), admin panels for Laravel. It is a
+coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts, customers
+and the team. The login page fills in the demo account, so visitors only press "Sign in".
 
 ```bash
 ./demo-run.sh
@@ -25,6 +25,21 @@ Everyone shares one account and one database, so the demo protects itself:
 - **Uploads are small.** A product photo is an image of 1 MB at most.
 - **Nobody manages the team.** The Team screen only lists people: the demo account can't add anyone or change a
   password.
+
+### With Docker
+
+The [`Dockerfile`](Dockerfile) builds a small image that migrates and serves on port 8765. Give it two variables:
+
+```bash
+APP_KEY=base64:...            # openssl rand -base64 32
+APP_URL=https://demo.example.com
+```
+
+Put it behind a proxy that handles HTTPS, such as the one in Dokploy, Coolify or Traefik. The image trusts the
+forwarded address from private networks, so publish only the proxy, not port 8765. It needs no volume: the data
+starts over anyway.
+
+### Without Docker
 
 Build it with `go build -o demo .`, and run it next to an `.env` file:
 

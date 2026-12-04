@@ -1,0 +1,6 @@
+.demo/
+.git/
+demo
+go.work
+go.work.sum
+*.sqlite
