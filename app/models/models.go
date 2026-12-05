@@ -33,9 +33,11 @@ type Brand struct {
 
 // User is a member of the shop's team, who signs in to the panel.
 type User struct {
-	ID            int64
-	Name          string
-	Email         string
+	ID    int64
+	Name  string
+	Email string
+	// Role is the role the demo gives the person when it starts over. The roles themselves are kept by
+	// Larakit, and the Roles screen and the Team's form change them.
 	Role          string
 	Password      string  `json:"-"`
 	RememberToken *string `json:"-"`
@@ -306,3 +308,12 @@ func (f *PostInput) Rules() validation.Rules {
 		rule.Field(&f.Status, rule.Required, rule.In("draft", "scheduled", "published")),
 	)
 }
+
+// DemoEmail is the demo account, which the login page fills in. It may do everything.
+const DemoEmail = "demo@larakit.dev"
+
+// TeamInput is what the Team's form saves of a person: nothing. Their roles are saved by the panel, and their
+// name and email can't be changed in the demo.
+type TeamInput struct{}
+
+func (f *TeamInput) Rules() validation.Rules { return validation.For(f) }

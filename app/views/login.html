@@ -24,6 +24,13 @@
   .error { margin: -0.6rem 0 1rem; color: var(--danger); font-size: 0.85rem; }
   button { width: 100%; height: 2.6rem; margin-top: 0.5rem; border: 0; border-radius: 0.5rem; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; transition: opacity 140ms; }
   button:hover { opacity: 0.92; }
+  .or { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0 1rem; color: var(--muted); font-size: 0.8rem; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .as { margin: 0 0 0.5rem; }
+  .as button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; height: auto; margin: 0; padding: 0.6rem 0.85rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; font-weight: 500; }
+  .as button:hover { opacity: 1; border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); }
+  .as strong { font-weight: 600; }
+  .as small { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
   footer { margin-top: 1.5rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
   footer a { color: inherit; }
 </style>
@@ -47,6 +54,17 @@
       {{with error "password"}}<p class="error">{{.}}</p>{{end}}
       <button type="submit">Sign in</button>
     </form>
+    {{if .Others}}
+    <p class="or">or see the panel with fewer permissions</p>
+    {{range .Others}}
+    <form class="as" method="post" action="/login">
+      {{csrfField}}
+      <input type="hidden" name="email" value="{{.Email}}">
+      <input type="hidden" name="password" value="{{$.Password}}">
+      <button type="submit"><span><strong>{{.Role}}</strong> · {{.Name}}</span><small>{{.About}}</small></button>
+    </form>
+    {{end}}
+    {{end}}
   </div>
   <footer><a href="https://github.com/larakitdev/larakit">Larakit on GitHub</a></footer>
 </main>

@@ -152,6 +152,21 @@ var Migrations = []db.Migration{
 	}},
 	{Name: "2026_12_04_000002_fill_shop_tables", Run: fill},
 	{Name: "2026_12_05_000003_order_items_and_category_position", Run: upgradeShopTables},
+	{Name: "2026_12_05_000004_start_roles", Run: startRoles},
+}
+
+// startRoles lets the people of the login page sign in, and gives everyone their role.
+func startRoles(ctx context.Context) error {
+	password, err := hash.Make(ctx, demoPassword)
+	if err != nil {
+		return err
+	}
+	for _, person := range others {
+		if _, err := db.Table("users").WhereEq("email", person.Email).Update(ctx, db.Values{"password": password}); err != nil {
+			return err
+		}
+	}
+	return admin.StartRoles(ctx)
 }
 
 var (
@@ -232,7 +247,7 @@ func fill(ctx context.Context) error {
 		for i, u := range team {
 			password := demoPassword
 			if u.Email != demoEmail {
-				password = fmt.Sprint(r.Uint64()) // Only the demo account can sign in.
+				password = fmt.Sprint(r.Uint64()) // Only the demo account and the people of the login page sign in.
 			}
 			if u.Password, err = hash.Make(ctx, password); err != nil {
 				return err

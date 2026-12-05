@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"runtime/debug"
 
 	"github.com/larakitdev/demo/app/models"
 	"github.com/larakitdev/demo/app/themes"
@@ -23,6 +24,9 @@ func Panel() *larakit.Panel {
 	p := &larakit.Panel{
 		Name: "Larakit", Path: "/admin",
 		Access: func(r *web.Request) bool { return auth.Check(r) },
+		// What each person may do comes from their roles, which the Roles screen changes. The demo account
+		// may do everything.
+		Roles:  &larakit.Roles{User: auth.ID, Super: demoAccount},
 		Login:  "/login",
 		Logout: auth.Logout,
 		Logo:   "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
@@ -43,7 +47,7 @@ func Panel() *larakit.Panel {
 			}
 			return nil
 		},
-		UserMenu: []larakit.Link{{Label: "Documentation", Href: "https://github.com/larakitdev/larakit/tree/main/docs", Icon: "book"}},
+		UserMenu: []larakit.Link{{Label: "Documentation", Href: "https://larakit.com/docs", Icon: "book"}},
 		Links: []larakit.Link{
 			{Label: "UI Kit", Href: "#/ui-kit", Icon: "star", Color: "primary", Variant: "soft", Size: "sm", Badge: "Kit"},
 			{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"},
@@ -64,8 +68,27 @@ func Panel() *larakit.Panel {
 			ModalDescription("Send a quick notice right from the panel topbar without overriding any component.").
 			ModalSubmitLabel("Send Notice"),
 	)
-	p.RenderHook("topbar.start", larakit.HookBadge("Live Demo").Icon("star").Color("teal"))
+	p.RolesScreen(larakit.RolesScreenGroup("People"))
+	p.RenderHook("topbar.start", larakit.HookBadge(liveDemo()).Icon("star").Color("teal"))
 	return p
+}
+
+// liveDemo is the badge in the topbar, with the version of Larakit the demo is built with.
+func liveDemo() string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range info.Deps {
+			if dep.Path == "github.com/larakitdev/larakit-go" {
+				return "Live Demo · " + dep.Version
+			}
+		}
+	}
+	return "Live Demo"
+}
+
+// demoAccount says whether the visitor signed in with the demo account, who may do everything.
+func demoAccount(ctx context.Context) bool {
+	u := auth.User[models.User](ctx)
+	return u != nil && u.Email == models.DemoEmail
 }
 
 // Most rows a table may have: what the demo starts with, and a little room to try things.

@@ -6,6 +6,10 @@ A full demo app built with [Larakit](https://github.com/larakitdev/larakit), adm
 coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts, customers
 and the team, with a settings page and an order history for each customer. The login page fills in the demo account, so visitors only press "Sign in".
 
+The demo account may do everything. To see the panel with fewer permissions, the login page also signs in as Tom,
+an editor, or Marta, from support. What each role may do lives in the database: the Roles screen changes it, and the
+Team screen gives people their roles. Nobody can change their own roles.
+
 The palette button in the topbar tries the eight [theme presets](https://github.com/larakitdev/larakit/blob/main/docs/panel/themes-and-layout.md#presets).
 The choice stays in your browser; a real panel picks its preset with `Theme.Preset`.
 
@@ -28,8 +32,8 @@ Everyone shares one account and one database, so the demo protects itself:
 - **Writes are limited.** Each address may save, delete or run an action 30 times a minute and 300 times a day.
   Reading is never limited. Signing in allows five wrong passwords a minute.
 - **Uploads are small.** A product photo is an image of 1 MB at most.
-- **Nobody manages the team.** The Team screen only lists people: the demo account can't add anyone or change a
-  password.
+- **Nobody manages the team.** The Team screen only gives roles: the demo account can't add anyone, rename them or
+  change a password. The roles go back to the three the demo starts with at every reset.
 
 ### With Docker
 
@@ -64,7 +68,7 @@ address; otherwise every visitor shares one limit. Run one `serve` process: each
 
 ## The code
 
-- [`app/admin/`](app/admin): the panel, the dashboard, notifications, and one file per screen (`orders.go`, `products.go`, `categories.go`, `brands.go`, `reviews.go`, `coupons.go`, `posts.go`, `customers.go`, `team.go`).
+- [`app/admin/`](app/admin): the panel, the dashboard, notifications, and one file per screen (`orders.go`, `products.go`, `categories.go`, `brands.go`, `reviews.go`, `coupons.go`, `posts.go`, `customers.go`, `team.go`), and the roles the demo starts with (`roles.go`).
 - [`app/models/models.go`](app/models/models.go): the models and the input rules.
 - [`app/seed.go`](app/seed.go): the migrations, the tables and a year of data.
 - [`app/public.go`](app/public.go): the login page and what keeps the public demo safe.

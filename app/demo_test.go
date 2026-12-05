@@ -141,7 +141,7 @@ func TestDemoPanelAndPhase5Showcase(t *testing.T) {
 		t.Fatalf("hooks[topbar.start] len = %d, want 1", len(topbarStart))
 	}
 	badgeHook, _ := topbarStart[0].(map[string]any)
-	if badgeHook["type"] != "badge" || badgeHook["label"] != "Live Demo" || badgeHook["icon"] != "star" || badgeHook["color"] != "teal" {
+	if badgeHook["type"] != "badge" || !strings.HasPrefix(fmt.Sprint(badgeHook["label"]), "Live Demo") || badgeHook["icon"] != "star" || badgeHook["color"] != "teal" {
 		t.Fatalf("unexpected topbar.start hook item: %v", badgeHook)
 	}
 

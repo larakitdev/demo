@@ -24,9 +24,21 @@ import (
 
 // The demo account, which the login page fills in.
 const (
-	demoEmail    = "demo@larakit.dev"
+	demoEmail    = models.DemoEmail
 	demoPassword = "password"
 )
+
+// others are the people the login page also signs in as, to see the panel with fewer permissions. They have
+// the demo account's password.
+var others = []loginAs{
+	{Name: "Tom Becker", Role: "Editor", Email: "tom@shop.test", About: "Products, categories, brands, coupons and the blog"},
+	{Name: "Marta Ruiz", Role: "Support", Email: "marta@shop.test", About: "Orders, customers and reviews"},
+}
+
+// loginAs is a person the login page offers.
+type loginAs struct {
+	Name, Role, Email, About string
+}
 
 var (
 	//go:embed views
@@ -55,10 +67,11 @@ func routes(route *routing.Router, _ *config.Config) {
 // loginPage is what the login page shows.
 type loginPage struct {
 	Email, Password string
+	Others          []loginAs
 }
 
 func showLogin(*web.Request) *web.Response {
-	return web.View("login", loginPage{Email: demoEmail, Password: demoPassword})
+	return web.View("login", loginPage{Email: demoEmail, Password: demoPassword, Others: others})
 }
 
 type Login struct {
@@ -119,8 +132,8 @@ func resetEvery() string {
 	return every
 }
 
-// reset empties the tables and the uploaded photos, and fills the tables again. The team stays, so
-// people stay signed in.
+// reset empties the tables and the uploaded photos, and fills the tables again. The roles start over too.
+// The team stays, so people stay signed in.
 func reset(ctx context.Context) error {
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		for _, empty := range []func(ctx context.Context) (int64, error){
@@ -132,7 +145,10 @@ func reset(ctx context.Context) error {
 				return err
 			}
 		}
-		return fill(ctx)
+		if err := fill(ctx); err != nil {
+			return err
+		}
+		return admin.StartRoles(ctx)
 	})
 	if err != nil {
 		return err
