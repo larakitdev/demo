@@ -22,6 +22,7 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
+	"go.laravel.com/queue"
 	"go.laravel.com/schema"
 	"go.laravel.com/web"
 )
@@ -153,6 +154,8 @@ var Migrations = []db.Migration{
 	{Name: "2026_12_04_000002_fill_shop_tables", Run: fill},
 	{Name: "2026_12_05_000003_order_items_and_category_position", Run: upgradeShopTables},
 	{Name: "2026_12_05_000004_start_roles", Run: startRoles},
+	// The queue keeps its jobs here, such as the emails it sends later.
+	{Name: "2026_12_05_000005_create_jobs_table", Run: queue.CreateTables},
 }
 
 // startRoles lets the people of the login page sign in, and gives everyone their role.
