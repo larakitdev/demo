@@ -121,7 +121,10 @@ func Orders() *larakit.Resource[models.Order] {
 					Creating(addCustomer, larakit.TextInput("name", "Name").Required(), larakit.TextInput("email", "Email").Email().Required()),
 				larakit.Select("status", "Status").Choices(statuses...).Default("pending").Required(),
 				larakit.TextInput("total", "Total").Numeric().Min(0).Step(0.01).Prefix("$").Default(0),
-			).Columns(2),
+			).Columns(2).
+				// resources/js/larakit/components/OrderSection.tsx draws the heading, with this picture.
+				Props(map[string]any{"image": "/images/order.svg"}).
+				Component("OrderSection"),
 			larakit.Section("Shipping",
 				larakit.Toggle("express", "Express shipping").OnColor("info"),
 				larakit.Toggle("gift_wrap", "Gift wrap").OnColor("primary"),
