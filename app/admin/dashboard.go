@@ -19,6 +19,7 @@ var earning = []string{"paid", "shipped", "delivered"}
 type earned struct {
 	PlacedAt time.Time
 	Total    float64
+	Express  bool
 }
 
 var regions = []struct {
@@ -108,23 +109,51 @@ func dashboard() []*larakit.Widget {
 				{Label: "New customers", Icon: "users", Value: customers, Screen: "customers"},
 			}, nil
 		}).Wide(),
-		larakit.LineChart("revenue", "Revenue per day", func(ctx context.Context) ([]larakit.Point, error) {
+		larakit.AreaSeries("revenue", "Revenue per day", func(ctx context.Context) ([]string, []larakit.Series, error) {
 			d := larakit.Dates(ctx)
 			days := d.Days()
-			values := make([]float64, len(days))
-			// Only the two columns the chart needs, and only in the chosen dates.
-			orders, err := inRange(ctx).WhereIn("status", earning).Select("placed_at", "total").Get[earned](ctx)
+			totalVals := make([]float64, len(days))
+			expressVals := make([]float64, len(days))
+			q := inRange(ctx)
+			switch larakit.WidgetFilter(ctx, "status") {
+			case "delivered":
+				q = q.WhereEq("status", "delivered")
+			case "all":
+			default:
+				q = q.WhereIn("status", earning)
+			}
+			orders, err := q.Select("placed_at", "total", "express").Get[earned](ctx)
 			for _, o := range orders {
-				if i := int(o.PlacedAt.Sub(d.From) / (24 * time.Hour)); i >= 0 && i < len(values) {
-					values[i] += o.Total
+				if i := int(o.PlacedAt.Sub(d.From) / (24 * time.Hour)); i >= 0 && i < len(days) {
+					totalVals[i] += o.Total
+					if o.Express {
+						expressVals[i] += o.Total
+					}
 				}
 			}
-			points := make([]larakit.Point, len(days))
+			labels := make([]string, len(days))
 			for i, day := range days {
-				points[i] = larakit.Point{Label: day.Format("Jan 2"), Value: float64(int(values[i]*100)) / 100}
+				labels[i] = day.Format("Jan 2")
+				totalVals[i] = float64(int(totalVals[i]*100)) / 100
+				expressVals[i] = float64(int(expressVals[i]*100)) / 100
 			}
-			return points, err
-		}),
+			return labels, []larakit.Series{
+				{Label: "All matching", Values: totalVals, Color: "primary", Fill: true, Smooth: true},
+				{Label: "Express", Values: expressVals, Color: "indigo", Fill: true, Smooth: true},
+			}, err
+		}).
+			Filters(larakit.FilterSpec{
+				Name:    "status",
+				Label:   "Scope",
+				Default: "earning",
+				Options: []larakit.Choice{
+					{Value: "earning", Label: "Paid & fulfilled"},
+					{Value: "delivered", Label: "Delivered only"},
+					{Value: "all", Label: "All orders"},
+				},
+			}).
+			Empty("No revenue recorded in this date range.").
+			Assistive("Daily revenue trend comparing total and express orders across the selected window."),
 		larakit.BarChart("by-status", "Orders by status", func(ctx context.Context) ([]larakit.Point, error) {
 			var points []larakit.Point
 			for _, s := range statuses {
@@ -151,6 +180,45 @@ func dashboard() []*larakit.Widget {
 			}
 			return points, err
 		}),
+		larakit.PieChart("by-category", "Catalog by category", func(ctx context.Context) ([]larakit.Point, error) {
+			cats, err := model.Query[models.Category]().OrderBy("position").Get(ctx)
+			if err != nil {
+				return nil, err
+			}
+			products, err := model.Query[models.Product]().WhereEq("active", true).Select("category_id", "stock").Get[models.Product](ctx)
+			if err != nil {
+				return nil, err
+			}
+			metric := larakit.WidgetFilter(ctx, "metric")
+			totals := map[int64]float64{}
+			for _, p := range products {
+				if metric == "stock" {
+					totals[p.CategoryID] += float64(p.Stock)
+				} else {
+					totals[p.CategoryID]++
+				}
+			}
+			points := make([]larakit.Point, 0, len(cats))
+			for _, c := range cats {
+				if v := totals[c.ID]; v > 0 {
+					q := url.Values{"filter.category": {fmt.Sprint(c.ID)}}
+					points = append(points, larakit.Point{Label: c.Name, Value: v, Href: "products?" + q.Encode()})
+				}
+			}
+			return points, nil
+		}).
+			Filters(larakit.FilterSpec{
+				Name:    "metric",
+				Label:   "Metric",
+				Default: "products",
+				Options: []larakit.Choice{
+					{Value: "products", Label: "Active products"},
+					{Value: "stock", Label: "Units in stock"},
+				},
+			}).
+			Link("All products", "products").
+			Empty("No active products in the catalog.").
+			Assistive("Share of active products or inventory units across shop categories."),
 		larakit.DoughnutChart("by-region", "Customers by region", func(ctx context.Context) ([]larakit.Point, error) {
 			var points []larakit.Point
 			for _, r := range regions {
@@ -164,6 +232,24 @@ func dashboard() []*larakit.Widget {
 			}
 			return points, nil
 		}).Link("All customers", "customers"),
+		larakit.AreaChart("daily-orders", "Daily order volume", func(ctx context.Context) ([]larakit.Point, error) {
+			d := larakit.Dates(ctx)
+			days := d.Days()
+			counts := make([]float64, len(days))
+			orders, err := inRange(ctx).Select("placed_at").Get[earned](ctx)
+			for _, o := range orders {
+				if i := int(o.PlacedAt.Sub(d.From) / (24 * time.Hour)); i >= 0 && i < len(counts) {
+					counts[i]++
+				}
+			}
+			points := make([]larakit.Point, len(days))
+			for i, day := range days {
+				points[i] = larakit.Point{Label: day.Format("Jan 2"), Value: counts[i]}
+			}
+			return points, err
+		}).
+			Empty("No orders placed in this period.").
+			Assistive("Daily order count across the selected date window."),
 		larakit.ColumnChart("by-month", "Revenue in the last 12 months", func(ctx context.Context) ([]larakit.Point, error) {
 			now := time.Now().UTC()
 			first := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC).AddDate(0, -11, 0)
@@ -195,7 +281,12 @@ func dashboard() []*larakit.Widget {
 		).Screen("orders").Link("View all", "orders?sort=-placed_at"),
 		larakit.List("low-stock", "Running low", 6, func(_ context.Context, q *model.Builder[models.Product]) *model.Builder[models.Product] {
 			return q.Where("stock", "<", 10).WhereEq("active", true).OrderBy("stock")
-		}, larakit.Text("name", "Product"), larakit.Text("stock", "In stock").End()).Screen("products").Link("View all", "products?filter.low=on"),
+		}, larakit.Text("name", "Product"), larakit.Text("stock", "In stock").End()).
+			Wide().
+			Screen("products").
+			Link("View all", "products?filter.low=on").
+			Empty("All active products have 10 or more units in stock.").
+			Assistive("Active catalog items with fewer than 10 units remaining in stock."),
 	}
 }
 

@@ -10,8 +10,12 @@ import (
 
 func Categories() *larakit.Resource[models.Category] {
 	return larakit.For[models.Category]("categories", "Categories").Icon("folder").Group("Shop").
-		Columns(larakit.Text("name", "Name").Sortable().Searchable()).
-		DefaultSort("name").
+		Columns(
+			larakit.Text("position", "Order").Number(0).Sortable().End(),
+			larakit.Text("name", "Name").Sortable().Searchable(),
+		).
+		DefaultSort("position").
+		Reorderable("position").
 		AllowCreate(room[models.Category]).
 		Form(func(in models.CategoryInput, c *models.Category) { c.Name = in.Name }, larakit.TextInput("name", "Name").Required()).
 		Deletable().
@@ -26,7 +30,11 @@ func addCategory(ctx context.Context, in models.CategoryInput) (larakit.Choice, 
 	if !room[models.Category](ctx) {
 		return larakit.Choice{}, errFull
 	}
-	c := models.Category{Name: in.Name}
-	err := model.Create(ctx, &c)
+	n, err := model.Query[models.Category]().Count(ctx)
+	if err != nil {
+		return larakit.Choice{}, err
+	}
+	c := models.Category{Name: in.Name, Position: int64(n + 1)}
+	err = model.Create(ctx, &c)
 	return larakit.Choice{Value: c.ID, Label: c.Name}, err
 }

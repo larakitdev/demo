@@ -78,7 +78,7 @@ var Migrations = []db.Migration{
 				t.String("country").Default("").Index()
 				t.Timestamps()
 			}},
-			{"categories", func(t *schema.Blueprint) { t.ID(); t.String("name").Unique() }},
+			{"categories", func(t *schema.Blueprint) { t.ID(); t.String("name").Unique(); t.BigInteger("position").Default(0) }},
 			{"brands", func(t *schema.Blueprint) {
 				t.ID()
 				t.String("name").Unique()
@@ -104,6 +104,8 @@ var Migrations = []db.Migration{
 				t.ForeignID("customer_id").Index()
 				t.String("status").Index()
 				t.Double("total").Default(0)
+				t.Boolean("express").Default(false)
+				t.Boolean("gift_wrap").Default(false)
 				t.String("tracking").Default("")
 				t.Text("note")
 				t.Timestamp("placed_at").Index()
@@ -149,6 +151,7 @@ var Migrations = []db.Migration{
 		return nil
 	}},
 	{Name: "2026_12_04_000002_fill_shop_tables", Run: fill},
+	{Name: "2026_12_05_000003_order_items_and_category_position", Run: upgradeShopTables},
 }
 
 var (
@@ -271,8 +274,8 @@ func fill(ctx context.Context) error {
 		return err
 	}
 	var products []models.Product
-	for _, name := range categoryOrder {
-		c := models.Category{Name: name}
+	for i, name := range categoryOrder {
+		c := models.Category{Name: name, Position: int64(i + 1)}
 		if err := model.Create(ctx, &c); err != nil {
 			return err
 		}
@@ -327,7 +330,7 @@ func fill(ctx context.Context) error {
 			}
 			o := models.Order{
 				Number: fmt.Sprintf("ORD-%d", 10001+len(orders)), CustomerID: customer.ID, Status: status,
-				Total: float64(int(total*100)) / 100, PlacedAt: ago(age),
+				Total: float64(int(total*100)) / 100, Express: r.IntN(4) == 0, GiftWrap: r.IntN(6) == 0, PlacedAt: ago(age),
 			}
 			if status == "shipped" || status == "delivered" {
 				o.Tracking = fmt.Sprintf("1Z%06d%08d", r.IntN(1000000), r.IntN(100000000))
@@ -413,5 +416,124 @@ func fill(ctx context.Context) error {
 	if err := model.CreateMany(ctx, posts); err != nil {
 		return err
 	}
+	if has, err := schema.HasTable(ctx, "order_items"); err != nil {
+		return err
+	} else if has {
+		if err := fillOrderItems(ctx); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+func upgradeShopTables(ctx context.Context) error {
+	if has, err := schema.HasColumn(ctx, "categories", "position"); err != nil {
+		return err
+	} else if !has {
+		if err := schema.Alter(ctx, "categories", func(t *schema.Blueprint) {
+			t.BigInteger("position").Default(0)
+		}); err != nil {
+			return err
+		}
+		cats, err := model.Query[models.Category]().OrderBy("id").Get(ctx)
+		if err != nil {
+			return err
+		}
+		for i := range cats {
+			if _, err := db.Table("categories").WhereEq("id", cats[i].ID).Update(ctx, db.Values{"position": int64(i + 1)}); err != nil {
+				return err
+			}
+		}
+	}
+	if has, err := schema.HasColumn(ctx, "orders", "express"); err != nil {
+		return err
+	} else if !has {
+		if err := schema.Alter(ctx, "orders", func(t *schema.Blueprint) {
+			t.Boolean("express").Default(false)
+		}); err != nil {
+			return err
+		}
+		orders, err := model.Query[models.Order]().Select("id").OrderBy("id").Get[models.Order](ctx)
+		if err != nil {
+			return err
+		}
+		for i := range orders {
+			if orders[i].ID%4 == 0 {
+				if _, err := db.Table("orders").WhereEq("id", orders[i].ID).Update(ctx, db.Values{"express": true}); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	if has, err := schema.HasColumn(ctx, "orders", "gift_wrap"); err != nil {
+		return err
+	} else if !has {
+		if err := schema.Alter(ctx, "orders", func(t *schema.Blueprint) {
+			t.Boolean("gift_wrap").Default(false)
+		}); err != nil {
+			return err
+		}
+		orders, err := model.Query[models.Order]().Select("id").OrderBy("id").Get[models.Order](ctx)
+		if err != nil {
+			return err
+		}
+		for i := range orders {
+			if orders[i].ID%6 == 0 {
+				if _, err := db.Table("orders").WhereEq("id", orders[i].ID).Update(ctx, db.Values{"gift_wrap": true}); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	if has, err := schema.HasTable(ctx, "order_items"); err != nil {
+		return err
+	} else if !has {
+		if err := schema.Create(ctx, "order_items", func(t *schema.Blueprint) {
+			t.ID()
+			t.ForeignID("order_id").Index()
+			t.ForeignID("product_id").Index()
+			t.String("sku")
+			t.String("name")
+			t.BigInteger("quantity").Default(1)
+			t.Double("price").Default(0)
+			t.BigInteger("position").Default(0)
+		}); err != nil {
+			return err
+		}
+		return fillOrderItems(ctx)
+	}
+	return nil
+}
+
+func fillOrderItems(ctx context.Context) error {
+	count, err := model.Query[models.OrderItem]().Count(ctx)
+	if err != nil || count > 0 {
+		return err
+	}
+	orders, err := model.Query[models.Order]().Select("id").OrderBy("id").Get[models.Order](ctx)
+	if err != nil || len(orders) == 0 {
+		return err
+	}
+	products, err := model.Query[models.Product]().OrderBy("id").Get(ctx)
+	if err != nil || len(products) == 0 {
+		return err
+	}
+	r := rand.New(rand.NewPCG(2026, 1205))
+	items := make([]models.OrderItem, 0, len(orders)*2)
+	for _, o := range orders {
+		n := 1 + r.IntN(3)
+		for pos := 1; pos <= n; pos++ {
+			p := products[r.IntN(len(products))]
+			items = append(items, models.OrderItem{
+				OrderID:   o.ID,
+				ProductID: p.ID,
+				SKU:       p.SKU,
+				Name:      p.Name,
+				Quantity:  int64(1 + r.IntN(2)),
+				Price:     p.Price,
+				Position:  int64(pos),
+			})
+		}
+	}
+	return model.CreateMany(ctx, items)
 }

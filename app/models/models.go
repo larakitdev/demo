@@ -19,8 +19,9 @@ type Customer struct {
 }
 
 type Category struct {
-	ID   int64
-	Name string
+	ID       int64
+	Name     string
+	Position int64
 }
 
 type Brand struct {
@@ -109,13 +110,30 @@ type Order struct {
 	CustomerID int64
 	Status     string
 	Total      float64
+	Express    bool
+	GiftWrap   bool
 	Tracking   string
 	Note       string
 	PlacedAt   time.Time
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
 
-	Customer *Customer `model:"belongs_to"`
+	Customer *Customer   `model:"belongs_to"`
+	Items    []OrderItem `model:"has_many"`
+}
+
+type OrderItem struct {
+	ID        int64
+	OrderID   int64
+	ProductID int64
+	SKU       string
+	Name      string
+	Quantity  int64
+	Price     float64
+	Position  int64
+
+	Order   *Order   `model:"belongs_to"`
+	Product *Product `model:"belongs_to"`
 }
 
 var Countries = []string{"Germany", "France", "Netherlands", "Spain", "Turkey", "United Kingdom", "United States"}
@@ -179,6 +197,8 @@ type OrderInput struct {
 	CustomerID int64   `json:"customer_id"`
 	Status     string  `json:"status"`
 	Total      float64 `json:"total"`
+	Express    bool    `json:"express"`
+	GiftWrap   bool    `json:"gift_wrap"`
 	Tracking   string  `json:"tracking"`
 	Note       string  `json:"note"`
 }
@@ -190,6 +210,25 @@ func (f *OrderInput) Rules() validation.Rules {
 		rule.Field(&f.Total, rule.Between(0, 1000000.0)),
 		rule.Field(&f.Tracking, rule.Max(40)),
 		rule.Field(&f.Note, rule.Max(1000)),
+	)
+}
+
+type OrderItemInput struct {
+	OrderID   *int64  `json:"order_id"`
+	ProductID int64   `json:"product_id"`
+	SKU       string  `json:"sku"`
+	Name      string  `json:"name"`
+	Quantity  int64   `json:"quantity"`
+	Price     float64 `json:"price"`
+}
+
+func (f *OrderItemInput) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.ProductID, rule.Required, rule.Exists("products", "id")),
+		rule.Field(&f.SKU, rule.Required, rule.Max(40)),
+		rule.Field(&f.Name, rule.Required, rule.Max(120)),
+		rule.Field(&f.Quantity, rule.Required, rule.Between[int64](1, 1000)),
+		rule.Field(&f.Price, rule.Between(0, 100000.0)),
 	)
 }
 

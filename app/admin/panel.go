@@ -16,7 +16,11 @@ import (
 )
 
 func Panel() *larakit.Panel {
-	return &larakit.Panel{
+	type quickNoteIn struct {
+		Subject string `json:"subject"`
+		Message string `json:"message"`
+	}
+	p := &larakit.Panel{
 		Name: "Larakit", Path: "/admin",
 		Access: func(r *web.Request) bool { return auth.Check(r) },
 		Login:  "/login",
@@ -40,17 +44,34 @@ func Panel() *larakit.Panel {
 			return nil
 		},
 		UserMenu: []larakit.Link{{Label: "Documentation", Href: "https://github.com/larakitdev/larakit/tree/main/docs", Icon: "book"}},
-		Links:    []larakit.Link{{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"}},
-		Layout:   larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
+		Links: []larakit.Link{
+			{Label: "UI Kit", Href: "#/ui-kit", Icon: "star", Color: "primary", Variant: "soft", Size: "sm", Badge: "Kit"},
+			{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"},
+		},
+		Layout: larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
 		// A button in the topbar to try the eight theme presets.
 		Plugins: []*larakit.Plugin{themes.Plugin()},
 	}
+	p.TopbarAction(
+		larakit.HeaderAsk("quick-note", "Dispatch Notice", func(_ context.Context, in quickNoteIn) (string, error) {
+			return "Notice dispatched: " + in.Subject, nil
+		},
+			larakit.TextInput("subject", "Subject").Required().Placeholder("Roast batch #42 ready"),
+			larakit.Textarea("message", "Message").Rows(3).Placeholder("Optional note for the team..."),
+		).Icon("send").Color("indigo").Soft().Size("sm").
+			SlideOver().
+			ModalEyebrow("TOPBAR ACTION").
+			ModalDescription("Send a quick notice right from the panel topbar without overriding any component.").
+			ModalSubmitLabel("Send Notice"),
+	)
+	p.RenderHook("topbar.start", larakit.HookBadge("Live Demo").Icon("star").Color("teal"))
+	return p
 }
 
 // Most rows a table may have: what the demo starts with, and a little room to try things.
 var most = map[string]int{
 	"customers": 300, "categories": 30, "brands": 30, "products": 100, "orders": 1700,
-	"reviews": 400, "coupons": 60, "posts": 60,
+	"order_items": 5000, "reviews": 400, "coupons": 60, "posts": 60,
 }
 
 // room says whether a table may have one more row.
@@ -76,6 +97,8 @@ func tableOf(m any) string {
 		return "products"
 	case models.Order:
 		return "orders"
+	case models.OrderItem:
+		return "order_items"
 	case models.Review:
 		return "reviews"
 	case models.Coupon:

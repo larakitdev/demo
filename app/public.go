@@ -124,9 +124,9 @@ func resetEvery() string {
 func reset(ctx context.Context) error {
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		for _, empty := range []func(ctx context.Context) (int64, error){
-			model.Query[models.Review]().Delete, model.Query[models.Order]().Delete, model.Query[models.Post]().Delete,
-			model.Query[models.Product]().Delete, model.Query[models.Coupon]().Delete, model.Query[models.Customer]().Delete,
-			model.Query[models.Category]().Delete, model.Query[models.Brand]().Delete,
+			model.Query[models.OrderItem]().Delete, model.Query[models.Review]().Delete, model.Query[models.Order]().Delete,
+			model.Query[models.Post]().Delete, model.Query[models.Product]().Delete, model.Query[models.Coupon]().Delete,
+			model.Query[models.Customer]().Delete, model.Query[models.Category]().Delete, model.Query[models.Brand]().Delete,
 		} {
 			if _, err := empty(ctx); err != nil {
 				return err

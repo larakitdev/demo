@@ -2,28 +2,62 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/larakitdev/demo/app/models"
 	larakit "github.com/larakitdev/larakit-go"
 	"github.com/larakitdev/larakit-go/action"
 	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/web"
 )
+
+var categoryIconColors = map[string]string{
+	"Coffee":      "warning",
+	"Brewing":     "primary",
+	"Tea":         "success",
+	"Mugs & Cups": "indigo",
+	"Gift Sets":   "rose",
+	"Accessories": "info",
+}
 
 func Products() *larakit.Resource[models.Product] {
 	return larakit.For[models.Product]("products", "Products").Icon("package").Group("Shop").GloballySearchable().
 		Columns(
 			larakit.Image("image", "").Size(36),
 			larakit.Text("name", "Name").Sortable().Searchable().Description("sku"),
-			larakit.Text("category.name", "Category"),
+			larakit.Text("category.name", "Category").Icon("folder").IconColors(categoryIconColors),
 			larakit.Text("brand.name", "Brand").Toggleable(),
 			larakit.Text("price", "Price").Money("USD").Sortable().End(),
-			larakit.Text("stock", "Stock").Number(0).Sortable().End(),
-			larakit.Bool("active", "Active").Center(),
+			larakit.Text("stock", "Stock").Number(0).Sortable().End().EditableNumber(),
+			larakit.Bool("active", "Active").Center().EditableToggle(),
 			larakit.Text("sku", "SKU").Searchable().Copyable().Hidden(),
 			larakit.Text("updated_at", "Updated").Since().Sortable().Hidden(),
 		).
 		DefaultSort("name").
+		Exportable().
+		Importable(
+			[]larakit.ImportColumn{
+				{Key: "name", Label: "Name", Required: true},
+				{Key: "sku", Label: "SKU", Required: true},
+				{Key: "price", Label: "Price"},
+				{Key: "stock", Label: "Stock"},
+			},
+			importProductRow,
+		).
+		DeferFilters().
+		FiltersLayout("above").
+		UpdateCell("stock", func(_ context.Context, p *models.Product, value any) error {
+			n := int64(value.(float64))
+			if n < 0 || n > 100000 {
+				return &web.InputError{Fields: validation.Errors{{Field: "value", Messages: []string{"Stock must be between 0 and 100000."}}}}
+			}
+			p.Stock = n
+			return nil
+		}).
 		AllowCreate(room[models.Product]).
 		Form(func(in models.ProductInput, p *models.Product) {
 			p.Name, p.SKU, p.CategoryID, p.BrandID, p.Description = in.Name, in.SKU, in.CategoryID, in.BrandID, in.Description
@@ -83,4 +117,64 @@ func Products() *larakit.Resource[models.Product] {
 			}
 			return fmt.Sprintf("%d taken off sale.", len(products)), nil
 		}).Icon("archive"))
+}
+
+func importProductRow(ctx context.Context, row map[string]string) error {
+	name := strings.TrimSpace(row["name"])
+	sku := strings.TrimSpace(row["sku"])
+	if name == "" || sku == "" {
+		return errors.New("name and sku are required")
+	}
+	var price float64
+	if raw := strings.TrimSpace(row["price"]); raw != "" {
+		v, err := strconv.ParseFloat(raw, 64)
+		if err != nil || v < 0 {
+			return errors.New("price must be a non-negative number")
+		}
+		price = v
+	}
+	var stock int64
+	if raw := strings.TrimSpace(row["stock"]); raw != "" {
+		v, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || v < 0 {
+			return errors.New("stock must be a non-negative integer")
+		}
+		stock = v
+	}
+
+	existing, err := model.Query[models.Product]().WhereEq("sku", sku).Get(ctx)
+	if err != nil {
+		return err
+	}
+	if len(existing) > 0 {
+		p := existing[0]
+		p.Name = name
+		if row["price"] != "" {
+			p.Price = price
+		}
+		if row["stock"] != "" {
+			p.Stock = stock
+		}
+		return model.Save(ctx, &p)
+	}
+	if !room[models.Product](ctx) {
+		return errors.New("the demo product limit has been reached")
+	}
+	cats, err := model.Query[models.Category]().OrderBy("id").Limit(1).Get(ctx)
+	if err != nil || len(cats) == 0 {
+		return errors.New("no category available for imported product")
+	}
+	brands, err := model.Query[models.Brand]().OrderBy("id").Limit(1).Get(ctx)
+	if err != nil || len(brands) == 0 {
+		return errors.New("no brand available for imported product")
+	}
+	return model.Create(ctx, &models.Product{
+		Name:       name,
+		SKU:        sku,
+		CategoryID: cats[0].ID,
+		BrandID:    brands[0].ID,
+		Price:      price,
+		Stock:      stock,
+		Active:     true,
+	})
 }
