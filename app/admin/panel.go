@@ -32,6 +32,8 @@ func Panel() *larakit.Panel {
 		Logo:   "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
 		// panel.css hides the topbar's extras when the window is narrow.
 		Theme: larakit.Theme{Stylesheets: []string{"/brand/panel.css?v=2"}},
+		// resources/js/larakit/components/PanelBrand.tsx draws the logo at the top of the menu.
+		Parts: map[string]string{"brand": "PanelBrand"},
 		Screens: []larakit.Screen{
 			Orders(), Products(), Categories(), Brands(),
 			Reviews(), Coupons(),

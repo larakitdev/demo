@@ -14,5 +14,7 @@ export default defineConfig({
     // @larakit/* are linked to a local checkout (file:), so they are read where they are linked: the app's React
     // and Inertia, and files inside the app. A package from npm needs neither.
     resolve: { preserveSymlinks: true },
+    // ...and served as source, not pre-bundled into node_modules/.vite, so that a change to them shows up.
+    optimizeDeps: { exclude: ['@larakit/core', '@larakit/react'] },
     server: { host: 'localhost', watch: { ignored: ['**/.demo/**'] } },
 });

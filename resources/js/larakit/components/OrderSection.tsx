@@ -1,9 +1,9 @@
-import { Section, type SectionProps } from '@larakit/react';
+import type { SectionProps } from '@larakit/react';
 
 /** The Order section of the order form, with a picture and the shop's name next to its heading. */
 export default function OrderSection(props: SectionProps<{ image: string }>) {
     return (
-        <Section
+        <props.Default
             {...props}
             heading={
                 <span className="flex items-center gap-2">
