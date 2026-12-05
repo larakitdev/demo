@@ -10,6 +10,7 @@ import (
 	"github.com/larakitdev/demo/app/models"
 	larakit "github.com/larakitdev/larakit-go"
 	"github.com/larakitdev/larakit-go/action"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
@@ -62,6 +63,7 @@ func Products() *larakit.Resource[models.Product] {
 		Form(func(in models.ProductInput, p *models.Product) {
 			p.Name, p.SKU, p.CategoryID, p.BrandID, p.Description = in.Name, in.SKU, in.CategoryID, in.BrandID, in.Description
 			p.Price, p.Stock, p.Active, p.Image = in.Price, in.Stock, in.Active, in.Image
+			p.Variants = db.NewJSON(append([]models.Variant{}, in.Variants...))
 		},
 			larakit.Section("Product",
 				larakit.TextInput("name", "Name").Required().Autofocus(),
@@ -79,6 +81,13 @@ func Products() *larakit.Resource[models.Product] {
 			).Columns(3),
 			larakit.Section("Image",
 				larakit.FileUpload("image", "Photo").Image().MaxSize(1024).Directory("products"),
+			),
+			larakit.Section("Variants",
+				larakit.Repeater("variants", "Variants",
+					larakit.TextInput("sku", "SKU").Required(),
+					larakit.TextInput("size", "Size").Required(),
+					larakit.TextInput("stock", "In stock").Integer().Min(0).Default(0),
+				).AddLabel("Add variant").ItemLabel("size").MaxItems(10).SpanFull(),
 			),
 		).
 		Filters(

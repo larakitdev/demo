@@ -16,5 +16,6 @@ export default defineConfig({
     resolve: { preserveSymlinks: true },
     // ...and served as source, not pre-bundled into node_modules/.vite, so that a change to them shows up.
     optimizeDeps: { exclude: ['@larakit/core', '@larakit/react'] },
-    server: { host: 'localhost', watch: { ignored: ['**/.demo/**'] } },
+    // Vite doesn't watch node_modules: the linked @larakit/* are watched all the same, so a change to them shows up.
+    server: { host: 'localhost', watch: { ignored: ['**/.demo/**', '!**/node_modules/@larakit/**'] } },
 });

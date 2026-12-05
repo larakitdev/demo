@@ -100,6 +100,7 @@ var Migrations = []db.Migration{
 				t.BigInteger("stock").Default(0).Index()
 				t.Boolean("active").Default(true)
 				t.String("image").Default("")
+				t.JSON("variants").Default("[]")
 				t.Timestamps()
 			}},
 			{"orders", func(t *schema.Blueprint) {
@@ -159,6 +160,15 @@ var Migrations = []db.Migration{
 	{Name: "2026_12_05_000004_start_roles", Run: startRoles},
 	// The queue keeps its jobs here, such as the emails it sends later.
 	{Name: "2026_12_05_000005_create_jobs_table", Run: queue.CreateTables},
+	// The sizes and packs of a product, which its form edits as a repeater.
+	// A database made before them gets the column here; a new one has it from the start, as the products the
+	// shop is filled with are written with every column of the model.
+	{Name: "2026_12_06_000006_add_product_variants", Run: func(ctx context.Context) error {
+		if has, err := schema.HasColumn(ctx, "products", "variants"); err != nil || has {
+			return err
+		}
+		return schema.Alter(ctx, "products", func(t *schema.Blueprint) { t.JSON("variants").Default("[]") })
+	}},
 }
 
 // startRoles lets the people of the login page sign in, and gives everyone their role.

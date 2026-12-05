@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 )
@@ -99,6 +100,7 @@ type Product struct {
 	Stock       int64
 	Active      bool
 	Image       string
+	Variants    db.JSON[[]Variant]
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 
@@ -180,6 +182,23 @@ type ProductInput struct {
 	Stock       int64   `json:"stock"`
 	Active      bool    `json:"active"`
 	Image       string  `json:"image"`
+	// Each variant is checked with Variant's rules; an error names its place, as variants.0.sku.
+	Variants []Variant `json:"variants"`
+}
+
+// Variant is a size or a pack of a product, with its own code and stock. The form edits them as a repeater.
+type Variant struct {
+	SKU   string `json:"sku"`
+	Size  string `json:"size"`
+	Stock int64  `json:"stock"`
+}
+
+func (v *Variant) Rules() validation.Rules {
+	return validation.For(v,
+		rule.Field(&v.SKU, rule.Required, rule.Max(40)),
+		rule.Field(&v.Size, rule.Required, rule.Max(40)),
+		rule.Field(&v.Stock, rule.Between[int64](0, 100000)),
+	)
 }
 
 func (f *ProductInput) Rules() validation.Rules {
@@ -192,6 +211,7 @@ func (f *ProductInput) Rules() validation.Rules {
 		rule.Field(&f.Price, rule.Between(0, 100000.0)),
 		rule.Field(&f.Stock, rule.Between[int64](0, 100000)),
 		rule.Field(&f.Image, rule.Max(255)),
+		rule.Field(&f.Variants, rule.Max(10)),
 	)
 }
 
