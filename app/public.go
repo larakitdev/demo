@@ -62,6 +62,11 @@ func routes(route *routing.Router, _ *config.Config) {
 				WithHeader("Cache-Control", "public, max-age=86400")
 		})
 	}
+	route.Get("/brand/panel.css", func(*web.Request) *web.Response {
+		css, _ := brand.ReadFile("brand/panel.css")
+		return web.Text(string(css)).WithHeader("Content-Type", "text/css; charset=utf-8").
+			WithHeader("Cache-Control", "public, max-age=3600")
+	})
 }
 
 // loginPage is what the login page shows.

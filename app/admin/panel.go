@@ -30,6 +30,8 @@ func Panel() *larakit.Panel {
 		Login:  "/login",
 		Logout: auth.Logout,
 		Logo:   "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
+		// panel.css hides the topbar's extras on a phone.
+		Theme: larakit.Theme{Stylesheets: []string{"/brand/panel.css"}},
 		Screens: []larakit.Screen{
 			Orders(), Products(), Categories(), Brands(),
 			Reviews(), Coupons(),

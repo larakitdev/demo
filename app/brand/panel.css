@@ -1,0 +1,10 @@
+/* On a phone the topbar keeps only the menu, the logo, search, the theme picker, the bell and the user menu.
+   The rest is a click away: UI Kit is in the menu, the GitHub link is on the login page. */
+@media (width < 48rem) {
+  [data-lk="topbar"] [data-hook="topbar.start"],
+  [data-lk="tools"] a[href="#/ui-kit"],
+  [data-lk="tools"] a[href^="https://github.com/"],
+  [data-lk="tools"] [data-lk="topbar-action-quick-note"] {
+    display: none;
+  }
+}
