@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/larakitdev/demo/app/models"
+	"github.com/larakitdev/demo/app/themes"
 	larakit "github.com/larakitdev/larakit-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
@@ -41,6 +42,8 @@ func Panel() *larakit.Panel {
 		UserMenu: []larakit.Link{{Label: "Documentation", Href: "https://github.com/larakitdev/larakit/tree/main/docs", Icon: "book"}},
 		Links:    []larakit.Link{{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"}},
 		Layout:   larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
+		// A button in the topbar to try the eight theme presets.
+		Plugins: []*larakit.Plugin{themes.Plugin()},
 	}
 }
 

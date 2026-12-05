@@ -6,6 +6,9 @@ A full demo app built with [Larakit](https://github.com/larakitdev/larakit), adm
 coffee shop with a year of made-up data: orders, products, categories, brands, reviews, coupons, blog posts, customers
 and the team, with a settings page and an order history for each customer. The login page fills in the demo account, so visitors only press "Sign in".
 
+The palette button in the topbar tries the eight [theme presets](https://github.com/larakitdev/larakit/blob/main/docs/panel/themes-and-layout.md#presets).
+The choice stays in your browser; a real panel picks its preset with `Theme.Preset`.
+
 Try it online at **[demo.larakit.com](https://demo.larakit.com)**, or run it on your machine:
 
 ```bash
@@ -65,5 +68,6 @@ address; otherwise every visitor shares one limit. Run one `serve` process: each
 - [`app/models/models.go`](app/models/models.go): the models and the input rules.
 - [`app/seed.go`](app/seed.go): the migrations, the tables and a year of data.
 - [`app/public.go`](app/public.go): the login page and what keeps the public demo safe.
+- [`app/themes/`](app/themes): a small plugin with the theme button in the topbar.
 
 MIT license. Laravel is a trademark of Laravel Holdings Inc. Larakit is an independent project.
