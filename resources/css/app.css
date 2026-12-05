@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@larakit/react/theme.css';
+
+@source '../js';
+@source '../../node_modules/@larakit/react/src';

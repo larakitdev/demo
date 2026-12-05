@@ -21,6 +21,7 @@ import (
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/hash"
+	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/queue"
 	"go.laravel.com/schema"
@@ -38,6 +39,8 @@ func Options() laravel.Options {
 		Routes:     laravel.Routes{Web: routes},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[models.User]{}, web.MiddlewareFunc(limitWrites))
+			// Larakit 0.5 draws its screens as Inertia pages in the app's own frontend (resources/js).
+			m.Web.Append(inertia.Middleware{})
 			// Behind a web server, the visitor's address comes from it: LARAKIT_DEMO_PROXIES=127.0.0.1.
 			if proxies := os.Getenv("LARAKIT_DEMO_PROXIES"); proxies != "" {
 				m.Proxies = strings.Split(proxies, ",")

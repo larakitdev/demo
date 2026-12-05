@@ -2,3 +2,6 @@
 /demo
 go.work
 go.work.sum
+node_modules/
+/public/build/
+/public/hot
