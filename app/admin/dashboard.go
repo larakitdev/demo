@@ -270,7 +270,7 @@ func dashboard() []*larakit.Widget {
 			return q.OrderByDesc("created_at")
 		},
 			larakit.Text("title", "Review").Description("product.name"),
-			larakit.Custom("stars/stars", "rating", "Rating").Props(map[string]any{"max": 5}),
+			larakit.Badge("rating", "Rating").Labels(stars).Colors(map[string]string{"1": "danger", "2": "danger", "3": "warning", "4": "success", "5": "success"}),
 			larakit.Badge("status", "Status").Colors(reviewColors).Labels(choiceLabels(reviewStatuses)),
 		).Screen("reviews").Link("View all", "reviews"),
 		larakit.List("latest", "Latest orders", 6, func(_ context.Context, q *model.Builder[models.Order]) *model.Builder[models.Order] {

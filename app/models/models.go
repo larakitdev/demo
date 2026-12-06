@@ -279,7 +279,6 @@ func (f *BrandInput) Rules() validation.Rules {
 
 type ReviewInput struct {
 	Status string `json:"status"`
-	Rating string `json:"rating"`
 	Title  string `json:"title"`
 	Body   string `json:"body"`
 }
@@ -287,7 +286,6 @@ type ReviewInput struct {
 func (f *ReviewInput) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Status, rule.Required, rule.In("pending", "approved", "rejected")),
-		rule.Field(&f.Rating, rule.Required, rule.In("1", "2", "3", "4", "5")),
 		rule.Field(&f.Title, rule.Required, rule.Max(120)),
 		rule.Field(&f.Body, rule.Max(2000)),
 	)
