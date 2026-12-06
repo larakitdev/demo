@@ -1,0 +1,15 @@
+{
+  "id": "stars",
+  "name": "Stars",
+  "version": "0.1.0",
+  "protocol": 1,
+  "languages": ["go", "rust"],
+  "ui": "ui",
+  "columns": ["stars"],
+  "fields": ["stars"],
+  "widgets": ["average"],
+  "pages": ["ratings"],
+  "bars": ["ratings"],
+  "replaces": ["empty"],
+  "permissions": ["Reads the ratings of posts"]
+}

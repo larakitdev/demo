@@ -1,0 +1,12 @@
+/* Only inside the panel, with the panel's colors: the application's own pages stay as they are. */
+.larakit .stars { color: var(--lk-primary); accent-color: var(--lk-primary); letter-spacing: 0.1em; }
+.larakit .stars-big { font-size: 1.5rem; }
+.larakit .stars-big span { color: var(--lk-text); }
+.larakit .stars-page { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; border: 1px solid var(--lk-border); border-radius: var(--lk-radius); padding: 1.25rem; }
+.larakit .stars-page a { text-decoration: underline; }
+.larakit .stars-field { display: flex; align-items: center; gap: 1rem; }
+.larakit .stars-field input { flex: 1; min-width: 0; }
+.larakit .stars-field output { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.larakit .stars-bar { display: inline-flex; align-items: center; justify-content: center; }
+.larakit .stars-empty { display: grid; justify-items: center; gap: 0.25rem; }
+.larakit .stars-empty > span[aria-hidden] { color: var(--lk-primary); font-size: 1.5rem; }

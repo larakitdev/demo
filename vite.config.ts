@@ -15,7 +15,7 @@ export default defineConfig({
     // and Inertia, and files inside the app. A package from npm needs neither.
     resolve: { preserveSymlinks: true },
     // ...and served as source, not pre-bundled into node_modules/.vite, so that a change to them shows up.
-    optimizeDeps: { exclude: ['@larakit/core', '@larakit/react', '@larakit/plugin-stars'] },
+    optimizeDeps: { exclude: ['@larakit/core', '@larakit/react'] },
     // Vite doesn't watch node_modules: the linked @larakit/* are watched all the same, so a change to them shows up.
     server: { host: 'localhost', watch: { ignored: ['**/.demo/**', '!**/node_modules/@larakit/**'] } },
 });

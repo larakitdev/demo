@@ -10,7 +10,6 @@
         "@inertiajs/react": "^3.8.0",
         "@inertiajs/vite": "^3.8.0",
         "@larakit/core": "file:../larakit/ui/packages/core",
-        "@larakit/plugin-stars": "file:../larakit/plugins/stars/npm",
         "@larakit/react": "file:../larakit/ui/packages/react",
         "@tailwindcss/vite": "^4.3.3",
         "@types/react": "^19.3.0",
