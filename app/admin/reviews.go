@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/larakitdev/demo/app/models"
 	larakit "github.com/larakitdev/larakit-go"
@@ -19,8 +20,10 @@ var reviewStatuses = []larakit.Choice{
 
 var reviewColors = map[string]string{"pending": "warning", "approved": "success", "rejected": "danger"}
 
-// stars shows a rating of 1 to 5.
-var stars = map[string]string{"1": "★☆☆☆☆", "2": "★★☆☆☆", "3": "★★★☆☆", "4": "★★★★☆", "5": "★★★★★"}
+// averageRating is the average rating of the reviews on the shop, which the stars plugin shows.
+func averageRating(ctx context.Context) (float64, error) {
+	return model.Query[models.Review]().WhereEq("status", "approved").Avg[float64](ctx, "rating")
+}
 
 func Reviews() *larakit.Resource[models.Review] {
 	setStatus := func(status, done string) func(ctx context.Context, v *models.Review) (string, error) {
@@ -32,8 +35,8 @@ func Reviews() *larakit.Resource[models.Review] {
 	return larakit.For[models.Review]("reviews", "Reviews").Icon("message").Group("Marketing").
 		Columns(
 			larakit.Text("title", "Review").Searchable().Description("product.name").Limit(48),
-			larakit.Badge("rating", "Rating").Sortable().Labels(stars).
-				Colors(map[string]string{"1": "danger", "2": "danger", "3": "warning", "4": "success", "5": "success"}),
+			// The stars plugin draws the rating (resources/js/app.tsx passes it to larakit({ plugins })).
+			larakit.Custom("stars/stars", "rating", "Rating").Props(map[string]any{"max": 5}).Sortable(),
 			larakit.Text("customer.name", "Customer"),
 			larakit.Badge("status", "Status").Sortable().Colors(reviewColors).Labels(choiceLabels(reviewStatuses)),
 			larakit.Text("created_at", "Written").Since().Sortable(),
@@ -44,9 +47,13 @@ func Reviews() *larakit.Resource[models.Review] {
 		AllowCreate(func(context.Context) bool { return false }).
 		Form(func(in models.ReviewInput, v *models.Review) {
 			v.Status, v.Title, v.Body = in.Status, in.Title, in.Body
+			if n, err := strconv.ParseInt(in.Rating, 10, 64); err == nil {
+				v.Rating = n
+			}
 		},
 			larakit.ToggleButtons("status", "Status").Choices(reviewStatuses...).
 				Colors(map[string]string{"pending": "warning", "approved": "success", "rejected": "danger"}),
+			larakit.CustomField("stars/stars", "rating", "Rating").Props(map[string]any{"max": 5}),
 			larakit.TextInput("title", "Title").Required(),
 			larakit.Textarea("body", "Review").Rows(5),
 		).

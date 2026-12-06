@@ -10,6 +10,7 @@ import (
 	"github.com/larakitdev/demo/app/models"
 	"github.com/larakitdev/demo/app/themes"
 	larakit "github.com/larakitdev/larakit-go"
+	stars "github.com/larakitdev/larakit/plugins/stars/go"
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -62,8 +63,10 @@ func Panel() *larakit.Panel {
 			{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"},
 		},
 		Layout: larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
-		// A button in the topbar to try the eight theme presets.
-		Plugins: []*larakit.Plugin{themes.Plugin()},
+		// A button in the topbar to try the eight theme presets, and Larakit's example plugin: the reviews' ratings
+		// as stars, their average on the dashboard and on a page of its own. Its browser part is the npm package
+		// @larakit/plugin-stars, which resources/js/app.tsx passes to larakit({ plugins }).
+		Plugins: []*larakit.Plugin{themes.Plugin(), stars.Plugin(averageRating)},
 	}
 	p.TopbarAction(
 		larakit.HeaderAsk("quick-note", "Dispatch Notice", func(_ context.Context, in quickNoteIn) (string, error) {
