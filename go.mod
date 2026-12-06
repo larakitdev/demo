@@ -3,7 +3,8 @@ module github.com/larakitdev/demo
 go 1.27.3
 
 require (
-	github.com/larakitdev/larakit-go v0.4.5
+	github.com/larakitdev/larakit-go v0.5.0
+	github.com/larakitdev/larakit/plugins/stars v0.0.0-20261206161339-02eb042dda97
 	go.laravel.com v0.2.0
 )
 

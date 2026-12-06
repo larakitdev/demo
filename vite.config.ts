@@ -11,11 +11,5 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    // @larakit/* are linked to a local checkout (file:), so they are read where they are linked: the app's React
-    // and Inertia, and files inside the app. A package from npm needs neither.
-    resolve: { preserveSymlinks: true },
-    // ...and served as source, not pre-bundled into node_modules/.vite, so that a change to them shows up.
-    optimizeDeps: { exclude: ['@larakit/core', '@larakit/react'] },
-    // Vite doesn't watch node_modules: the linked @larakit/* are watched all the same, so a change to them shows up.
-    server: { host: 'localhost', watch: { ignored: ['**/.demo/**', '!**/node_modules/@larakit/**'] } },
+    server: { host: 'localhost', watch: { ignored: ['**/.demo/**'] } },
 });

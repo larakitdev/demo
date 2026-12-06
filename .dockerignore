@@ -4,3 +4,6 @@ demo
 go.work
 go.work.sum
 *.sqlite
+node_modules/
+public/build/
+public/hot

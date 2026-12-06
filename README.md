@@ -50,7 +50,8 @@ starts over anyway.
 
 ### Without Docker
 
-Build it with `go build -o demo .`, and run it next to an `.env` file:
+Build the frontend with `npm ci && npm run build`, which writes `public/build`, and the server with
+`go build -o demo .`. Run it next to the `public` folder and an `.env` file:
 
 ```bash
 APP_KEY=base64:...            # openssl rand -base64 32

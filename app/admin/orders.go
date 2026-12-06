@@ -92,7 +92,7 @@ func Orders() *larakit.Resource[models.Order] {
 				larakit.TextEntry("total", "Total").Money("USD").Icon("credit-card").IconColor("success"),
 				larakit.TextEntry("placed_at", "Placed").DateTime().Icon("calendar"),
 				larakit.BoolEntry("gift_wrap", "Gift wrap").TrueIcon("check").FalseIcon("x"),
-				larakit.IconEntry("express", "Shipping speed").TrueIcon("truck").FalseIcon("package").
+				larakit.BoolEntry("express", "Shipping speed").TrueIcon("truck").FalseIcon("package").
 					Colors(map[string]string{"true": "info", "false": "gray"}).
 					Labels(map[string]string{"true": "Express courier", "false": "Standard shipping"}),
 			).Icon("cart").Columns(2),
