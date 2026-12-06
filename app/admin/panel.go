@@ -33,13 +33,6 @@ func Panel() *larakit.Panel {
 		// The icon in the browser's tab is in app/views/app.html, and app/brand/panel.css, which hides the topbar's
 		// extras when the window is narrow, is imported in resources/css/app.css.
 		Logo: "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg",
-		// resources/js/larakit/components/PanelBrand.tsx draws the logo at the top of the menu, and the files in
-		// parts/ draw the other parts the demo changes.
-		Parts: map[string]string{
-			"brand": "PanelBrand", "nav": "parts/Nav", "topbar": "parts/Topbar", "header": "parts/Header",
-			"table": "parts/Table", "cell": "parts/Cell", "filters": "parts/Filters", "pagination": "parts/Pagination",
-			"form": "parts/Form", "section": "parts/Section", "button": "parts/Button", "empty": "parts/Empty",
-		},
 		Screens: []larakit.Screen{
 			Orders(), Products(), Categories(), Brands(),
 			Reviews(), Coupons(),
@@ -59,7 +52,7 @@ func Panel() *larakit.Panel {
 		},
 		UserMenu: []larakit.Link{{Label: "Documentation", Href: "https://larakit.com/docs", Icon: "book"}},
 		Links: []larakit.Link{
-			{Label: "UI Kit", Href: "#/ui-kit", Icon: "star", Color: "primary", Variant: "soft", Size: "sm", Badge: "Kit"},
+			{Label: "UI Kit", Href: "/admin/ui-kit", Icon: "star", Color: "primary", Variant: "soft", Size: "sm", Badge: "Kit"},
 			{Label: "Larakit on GitHub", Href: "https://github.com/larakitdev/larakit", Icon: "code"},
 		},
 		Layout: larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},

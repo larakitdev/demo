@@ -61,10 +61,7 @@ func Orders() *larakit.Resource[models.Order] {
 			larakit.Text("number", "Order #").Sortable().Searchable().Copyable().NoWrap().
 				Summarize(larakit.Count().Label("Orders")),
 			larakit.Text("customer.name", "Customer").Searchable().Description("customer.email"),
-			// resources/js/larakit/components/OrderStatus.tsx puts an icon before Larakit's badge.
-			larakit.Badge("status", "Status").Sortable().Colors(statusColors).
-				Component("OrderStatus").
-				Props(map[string]any{"icons": map[string]string{"pending": "⏳", "paid": "💳", "shipped": "🚚", "delivered": "✅", "cancelled": "✖️"}}),
+			larakit.Badge("status", "Status").Sortable().Colors(statusColors),
 			larakit.Bool("express", "Express").Center().Toggleable(),
 			larakit.Text("total", "Total").Money("USD").Sortable().End().
 				Summarize(
@@ -123,13 +120,8 @@ func Orders() *larakit.Resource[models.Order] {
 				larakit.SelectFrom[models.Customer]("customer_id", "Customer", "name", nil).Required().
 					Creating(addCustomer, larakit.TextInput("name", "Name").Required(), larakit.TextInput("email", "Email").Email().Required()),
 				larakit.Select("status", "Status").Choices(statuses...).Default("pending").Required(),
-				// resources/js/larakit/components/MoneyInput.tsx: typed as people write dollars.
-				larakit.TextInput("total", "Total").Numeric().Min(0).Step(0.01).Prefix("$").Default(0).
-					Component("MoneyInput").Props(map[string]any{"currency": "USD", "locale": "en-US"}),
-			).Columns(2).
-				// resources/js/larakit/components/OrderSection.tsx draws the heading, with this picture.
-				Props(map[string]any{"image": "/images/order.svg"}).
-				Component("OrderSection"),
+				larakit.TextInput("total", "Total").Numeric().Min(0).Step(0.01).Prefix("$").Default(0),
+			).Columns(2),
 			larakit.Section("Shipping",
 				larakit.Toggle("express", "Express shipping").OnColor("info"),
 				larakit.Toggle("gift_wrap", "Gift wrap").OnColor("primary"),
@@ -150,9 +142,7 @@ func Orders() *larakit.Resource[models.Order] {
 				o.Status, o.Tracking = "shipped", in.Tracking
 				return "Order " + o.Number + " is on its way.", model.Save(ctx, o)
 			}, larakit.TextInput("tracking", "Tracking number").Required().Autofocus()).
-				Icon("truck").Color("success").Authorize(func(_ context.Context, o *models.Order) bool { return o.Status == "paid" }).
-				// resources/js/larakit/components/ShipButton.tsx draws the button.
-				Component("ShipButton").Props(map[string]any{"icon": "🚚"}),
+				Icon("truck").Color("success").Authorize(func(_ context.Context, o *models.Order) bool { return o.Status == "paid" }),
 			action.New("cancel", "Cancel", func(ctx context.Context, o *models.Order) (string, error) {
 				o.Status = "cancelled"
 				return "Order " + o.Number + " was cancelled.", model.Save(ctx, o)
