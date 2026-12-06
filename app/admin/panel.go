@@ -26,10 +26,10 @@ func Panel() *larakit.Panel {
 		Access: func(r *web.Request) bool { return auth.Check(r) },
 		// What each person may do comes from their roles, which the Roles screen changes. The demo account
 		// may do everything.
-		Roles:  &larakit.Roles{User: auth.ID, Super: demoAccount},
-		Login:  "/login",
-		Logout: auth.Logout,
-		Logo:   "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
+		Roles: &larakit.Roles{User: auth.ID, Super: demoAccount},
+		// The demo signs people in on its own page, which fills in the demo account. "Log out" posts to its /logout.
+		Auth: larakit.AppAuth("/login").Logout("/logout"),
+		Logo: "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
 		// panel.css hides the topbar's extras when the window is narrow.
 		Theme: larakit.Theme{Stylesheets: []string{"/brand/panel.css?v=2"}},
 		// resources/js/larakit/components/PanelBrand.tsx draws the logo at the top of the menu, and the files in

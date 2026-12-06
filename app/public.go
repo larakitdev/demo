@@ -55,6 +55,7 @@ func routes(route *routing.Router, _ *config.Config) {
 		route.Get("/login", showLogin).Name("login")
 		route.Post("/login", login)
 	})
+	route.Post("/logout", logout)
 	for _, name := range []string{"logo.svg", "logo-dark.svg", "icon.svg"} {
 		route.Get("/brand/"+name, func(*web.Request) *web.Response {
 			svg, _ := brand.ReadFile("brand/" + name)
@@ -112,6 +113,14 @@ func login(r *web.Request) *web.Response {
 	}
 	_ = rate.Clear(r, key)
 	return auth.RedirectIntended("/admin")
+}
+
+// logout signs out and goes back to the login page.
+func logout(r *web.Request) *web.Response {
+	if err := auth.Logout(r); err != nil {
+		return web.Fail(err)
+	}
+	return web.Redirect("/login")
 }
 
 // limitWrites lets each visitor change at most 30 things a minute and 300 a day, counted by
