@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@larakit/react/theme.css';
+/* Hides the topbar's extras when the window is narrow. */
+@import '../../app/brand/panel.css';
 
 @source '../js';
 @source '../../node_modules/@larakit/react/src';

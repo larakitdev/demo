@@ -4,8 +4,7 @@
   "version": "0.0.1",
   "protocol": 1,
   "languages": ["go"],
-  "script": "plugin.js",
-  "style": "plugin.css",
+  "ui": "ui",
   "bars": ["picker"],
   "permissions": ["Remembers the chosen theme in the visitor's browser"]
 }

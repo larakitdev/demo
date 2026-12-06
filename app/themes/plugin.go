@@ -4,8 +4,7 @@
 package themes
 
 import (
-	"embed"
-	"io/fs"
+	_ "embed"
 
 	larakit "github.com/larakitdev/larakit-go"
 )
@@ -13,14 +12,7 @@ import (
 //go:embed larakit.json
 var manifest []byte
 
-//go:embed assets
-var assets embed.FS
-
-// Plugin creates the plugin.
+// Plugin creates the plugin. Its browser part is its ui folder, copied to resources/js/larakit/plugins/themes.
 func Plugin() *larakit.Plugin {
-	files, err := fs.Sub(assets, "assets")
-	if err != nil {
-		panic(err)
-	}
-	return &larakit.Plugin{Manifest: manifest, Files: files}
+	return &larakit.Plugin{Manifest: manifest}
 }

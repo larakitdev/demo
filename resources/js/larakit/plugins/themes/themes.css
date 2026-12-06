@@ -1,0 +1,8 @@
+/* The themes plugin's menu, below .larakit like the rest of the panel. */
+.larakit .themes-menu { padding: 0.5rem; }
+.larakit .themes-title { padding: 0.25rem 0.5rem 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--lk-muted); }
+.larakit .themes-item { display: flex; width: 100%; align-items: center; gap: 0.75rem; text-align: left; }
+.larakit .themes-item[aria-pressed="true"] { font-weight: 600; }
+.larakit .themes-swatch { width: 1.25rem; height: 1.25rem; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--lk-border); }
+.larakit .themes-name { flex: 1; text-transform: capitalize; }
+.larakit .themes-check { color: var(--lk-primary); }

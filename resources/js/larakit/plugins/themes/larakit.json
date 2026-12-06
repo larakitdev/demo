@@ -1,0 +1,10 @@
+{
+  "id": "themes",
+  "name": "Themes",
+  "version": "0.0.1",
+  "protocol": 1,
+  "languages": ["go"],
+  "ui": "ui",
+  "bars": ["picker"],
+  "permissions": ["Remembers the chosen theme in the visitor's browser"]
+}

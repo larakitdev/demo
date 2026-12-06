@@ -30,9 +30,9 @@ func Panel() *larakit.Panel {
 		Roles: &larakit.Roles{User: auth.ID, Super: demoAccount},
 		// The demo signs people in on its own page, which fills in the demo account. "Log out" posts to its /logout.
 		Auth: larakit.AppAuth("/login").Logout("/logout"),
-		Logo: "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg", Favicon: "/brand/icon.svg",
-		// panel.css hides the topbar's extras when the window is narrow.
-		Theme: larakit.Theme{Stylesheets: []string{"/brand/panel.css?v=2"}},
+		// The icon in the browser's tab is in app/views/app.html, and app/brand/panel.css, which hides the topbar's
+		// extras when the window is narrow, is imported in resources/css/app.css.
+		Logo: "/brand/logo.svg", LogoDark: "/brand/logo-dark.svg",
 		// resources/js/larakit/components/PanelBrand.tsx draws the logo at the top of the menu, and the files in
 		// parts/ draw the other parts the demo changes.
 		Parts: map[string]string{
@@ -64,8 +64,8 @@ func Panel() *larakit.Panel {
 		},
 		Layout: larakit.Layout{Form: cmp.Or(os.Getenv("LARAKIT_FORM"), "page"), Groups: "collapsible"},
 		// A button in the topbar to try the eight theme presets, and Larakit's example plugin: the reviews' ratings
-		// as stars, their average on the dashboard and on a page of its own. Its browser part is its ui folder, copied
-		// to resources/js/larakit/plugins/stars, which resources/js/app.tsx passes to larakit({ plugins }).
+		// as stars, their average on the dashboard and on a page of its own. Their browser parts are their ui folders,
+		// copied to resources/js/larakit/plugins, which resources/js/app.tsx passes to larakit({ plugins }).
 		Plugins: []*larakit.Plugin{themes.Plugin(), stars.Plugin(averageRating)},
 	}
 	p.TopbarAction(
