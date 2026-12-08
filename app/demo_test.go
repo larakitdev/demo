@@ -122,7 +122,7 @@ func TestDemoPanelAndPhase5Showcase(t *testing.T) {
 			break
 		}
 	}
-	if uiKitLink == nil || uiKitLink["href"] != "#/ui-kit" || uiKitLink["color"] != "primary" || uiKitLink["variant"] != "soft" || uiKitLink["size"] != "sm" || uiKitLink["badge"] != "Kit" {
+	if uiKitLink == nil || uiKitLink["href"] != "/admin/ui-kit" || uiKitLink["color"] != "primary" || uiKitLink["variant"] != "soft" || uiKitLink["size"] != "sm" || uiKitLink["badge"] != "Kit" {
 		t.Fatalf("unexpected styled UI Kit topbar link: %v", uiKitLink)
 	}
 

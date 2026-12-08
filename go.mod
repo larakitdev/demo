@@ -1,9 +1,9 @@
 module github.com/larakitdev/demo
 
-go 1.27.3
+go 1.27.4
 
 require (
-	github.com/larakitdev/larakit-go v0.5.1
+	github.com/larakitdev/larakit-go v0.5.2
 	go.laravel.com v0.2.0
 )
 
