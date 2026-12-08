@@ -1,6 +1,7 @@
 package models
 
 import (
+	"strconv"
 	"time"
 
 	"go.laravel.com/db"
@@ -44,6 +45,23 @@ type User struct {
 	RememberToken *string `json:"-"`
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
+}
+
+// AuthIdentifier, AuthPassword and AuthRememberToken make User the auth.Authenticatable that signs in.
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
 }
 
 type Review struct {
