@@ -61,19 +61,19 @@ func notifications() *larakit.Notifications {
 			add("paid-orders",
 				fmt.Sprintf("%d orders ready to ship", paidOrders),
 				"Paid orders are waiting for a tracking number.",
-				"truck", "info", "#/orders?filter.status=paid", paidOrders)
+				"truck", "info", "/admin/orders?filter.status=paid", paidOrders)
 			add("low-stock",
 				fmt.Sprintf("%d products running low", lowStock),
 				"Active items have fewer than 10 pcs in stock.",
-				"warning", "warning", "#/products?filter.low=on", lowStock)
+				"warning", "warning", "/admin/products?filter.low=on", lowStock)
 			add("pending-reviews",
 				fmt.Sprintf("%d reviews waiting", pendingReviews),
 				"Customer reviews are waiting for moderation.",
-				"message", "primary", "#/reviews?filter.status=pending", pendingReviews)
+				"message", "primary", "/admin/reviews?filter.status=pending", pendingReviews)
 			add("draft-posts",
 				fmt.Sprintf("%d draft blog posts", draftPosts),
 				"Unpublished drafts are ready for review.",
-				"file", "gray", "#/posts?filter.status=draft", draftPosts)
+				"file", "gray", "/admin/posts?filter.status=draft", draftPosts)
 
 			return list, nil
 		},

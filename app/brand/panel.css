@@ -2,7 +2,7 @@
    UI Kit (also in the menu) and the GitHub link (also on the login page) go first; below 64rem Dispatch Notice too. */
 @media (max-width: 79.99rem) {
   [data-lk="topbar"] [data-hook="topbar.start"],
-  [data-lk="tools"] a[href="#/ui-kit"],
+  [data-lk="tools"] a[href="/admin/ui-kit"],
   [data-lk="tools"] a[href^="https://github.com/"] {
     display: none;
   }
