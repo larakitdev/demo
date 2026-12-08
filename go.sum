@@ -52,8 +52,8 @@ github.com/klauspost/compress v1.19.2 h1:hMRETovs/pu/dVWN7zIT1PGG8t509MwT6bO7XSi
 github.com/klauspost/compress v1.19.2/go.mod h1:cwPg85FWrGar70rWktvGQj8/hthj3wpl0PGDogxkrSQ=
 github.com/klauspost/cpuid/v2 v2.4.0 h1:S6Hrbc7+ywsr0r+RLapfGBHfyefhCTwEh3A0tV913Dw=
 github.com/klauspost/cpuid/v2 v2.4.0/go.mod h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=
-github.com/larakitdev/larakit-go v0.5.2 h1:K/L/L+suRHVB+dyBtAe347fHwpkMuMaUKGG4nTlcm/k=
-github.com/larakitdev/larakit-go v0.5.2/go.mod h1:jn0+3UsrtxwQweWPOcYoBccLDuT5sQKsJTGMzV8Djyg=
+github.com/larakitdev/larakit-go v0.5.3 h1:7+xAKFyCB890mcdJoCX7txlbvia/TSu3oUa3pVlJqnA=
+github.com/larakitdev/larakit-go v0.5.3/go.mod h1:yVTMYBHYyKJ8bP4CRfvNaIum0pU/drgll/lTNHD9884=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
 github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
 github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
