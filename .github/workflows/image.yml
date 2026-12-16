@@ -1,0 +1,51 @@
+name: Image
+
+# Builds the demo's image here and puts it on ghcr.io, so the server only
+# pulls it: building on the server takes more memory than it has.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: image
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/larakitdev/demo:latest
+            ghcr.io/larakitdev/demo:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Dokploy's deploy webhook for the application, which pulls the new
+      # image. Without the secret the image is only pushed.
+      - name: Deploy
+        env:
+          DOKPLOY_DEPLOY_URL: ${{ secrets.DOKPLOY_DEPLOY_URL }}
+        if: env.DOKPLOY_DEPLOY_URL != ''
+        run: curl -fsS -X POST "$DOKPLOY_DEPLOY_URL"
