@@ -3,7 +3,7 @@ module github.com/larakitdev/demo
 go 1.27.4
 
 require (
-	github.com/larakitdev/larakit-go v0.5.4
+	github.com/larakitdev/larakit-go v0.5.5
 	go.laravel.com v0.3.0
 )
 
@@ -44,7 +44,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect

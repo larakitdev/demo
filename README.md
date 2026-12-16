@@ -48,6 +48,10 @@ Put it behind a proxy that handles HTTPS, such as the one in Dokploy, Coolify or
 forwarded address from private networks, so publish only the proxy, not port 8765. It needs no volume: the data
 starts over anyway.
 
+demo.larakit.com runs the image that [`.github/workflows/image.yml`](.github/workflows/image.yml) builds on every push
+to `main`, `ghcr.io/larakitdev/demo:latest`. When the repository has a `DOKPLOY_DEPLOY_URL` secret, the
+workflow then calls Dokploy's deploy webhook, so the server pulls the new image instead of building it.
+
 ### Without Docker
 
 Build the frontend with `npm ci && npm run build`, which writes `public/build`, and the server with
