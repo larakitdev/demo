@@ -1,8 +1,6 @@
 package admin
 
 import (
-	"context"
-
 	"github.com/larakitdev/demo/app/models"
 	larakit "github.com/larakitdev/larakit-go"
 )
@@ -20,6 +18,6 @@ func Team() *larakit.Resource[models.User] {
 			larakit.TextInput("email", "Email").Disabled(),
 			larakit.RolesField("Roles"),
 		).
-		AllowCreate(func(context.Context) bool { return false }).
+		Creatable(false).
 		DefaultSort("name")
 }

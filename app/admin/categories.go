@@ -11,8 +11,8 @@ import (
 func Categories() *larakit.Resource[models.Category] {
 	return larakit.For[models.Category]("categories", "Categories").Icon("folder").Group("Shop").
 		Columns(
-			larakit.Text("position", "Order").Number(0).Sortable().End(),
-			larakit.Text("name", "Name").Sortable().Searchable(),
+			larakit.TextColumn("position").Label("Order").Number(0).Sortable().End(),
+			larakit.TextColumn("name").Sortable().Searchable(),
 		).
 		DefaultSort("position").
 		Reorderable("position").

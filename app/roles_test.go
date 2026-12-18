@@ -110,6 +110,6 @@ func TestTheDemoAccountGivesRolesButNotToItself(t *testing.T) {
 	if got, _ := larakit.RolesOf(c.Context(), "1"); !slices.Equal(got, []string{"admin"}) {
 		t.Fatalf("the demo account's roles = %v", got)
 	}
-	// Nobody joins the team here.
-	c.PostJSON("/admin/api/team", map[string]any{"roles": []string{"admin"}}).AssertForbidden()
+	// Nobody joins the team here: the team isn't creatable, so there is nothing to post to.
+	c.PostJSON("/admin/api/team", map[string]any{"roles": []string{"admin"}}).AssertNotFound()
 }

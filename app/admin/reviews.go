@@ -41,7 +41,7 @@ func Reviews() *larakit.Resource[models.Review] {
 		DefaultSort("-created_at").
 		Viewable().
 		// Reviews come from customers: the team reads, approves and fixes them, but writes none.
-		AllowCreate(func(context.Context) bool { return false }).
+		Creatable(false).
 		Form(func(in models.ReviewInput, v *models.Review) {
 			v.Status, v.Title, v.Body = in.Status, in.Title, in.Body
 		},
