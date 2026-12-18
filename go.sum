@@ -56,6 +56,8 @@ github.com/larakitdev/larakit-go v0.5.5 h1:5ZAl7FyEwp7KrI6E+W8TLJQK5isQvZ5GyLcm8
 github.com/larakitdev/larakit-go v0.5.5/go.mod h1:E9jt9WtkW75KqOZVJiRmlHBJhGffL+4/Ox+3G/+ODwI=
 github.com/larakitdev/larakit-go v0.6.1 h1:xxRKiEj6Oqk0v2aPp+6wnEutUylryyBA2DT9SzW/bcc=
 github.com/larakitdev/larakit-go v0.6.1/go.mod h1:pgCPE0+ZrWVHikCPN2LeQKYn9WCzrcaRCGh2DJRbBXw=
+github.com/larakitdev/larakit-go v0.6.2 h1:8cMAx4TFY9IRkskI0RjyD4phuReVFpQ9dqjE/5dqxB4=
+github.com/larakitdev/larakit-go v0.6.2/go.mod h1:pgCPE0+ZrWVHikCPN2LeQKYn9WCzrcaRCGh2DJRbBXw=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
 github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
 github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
