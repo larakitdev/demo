@@ -29,7 +29,7 @@ func Customers() *larakit.Resource[models.Customer] {
 			).Columns(2),
 			larakit.Section("Address",
 				larakit.TextInput("city", "City"),
-				larakit.Select("country", "Country", models.Countries...).Searchable().Clearable(),
+				larakit.Select("country").Label("Country").Choices(choices(models.Countries)...).Searchable().Clearable(),
 			).Columns(2),
 		).
 		RecordPages(customerOrders()).
