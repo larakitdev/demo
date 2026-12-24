@@ -94,7 +94,7 @@ func login(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	limit := rate.PerMinute(5)
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
+	key := "login:" + strings.ToLower(form.Email) + "|" + r.IPNetwork()
 	if _, err := rate.Check(r, key, limit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On("email", "Too many tries. Please wait a minute."))
@@ -127,7 +127,7 @@ func limitWrites(r *web.Request, next web.Next) *web.Response {
 	}
 	return middleware.Throttle{
 		Limit: rate.PerMinute(30), And: []rate.Limit{rate.PerDay(300)},
-		Bucket: "demo-writes", By: "ip:" + r.IP(),
+		Bucket: "demo-writes", By: "ip:" + r.IPNetwork(),
 	}.Handle(r, next)
 }
 
