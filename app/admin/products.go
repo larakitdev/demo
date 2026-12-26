@@ -39,6 +39,7 @@ func Products() *larakit.Resource[models.Product] {
 			larakit.Text("updated_at", "Updated").Since().Sortable().Hidden(),
 		).
 		DefaultSort("name").
+		PerPage(10, 25, 50).DefaultPerPage(10).
 		Exportable().
 		Importable(
 			[]larakit.ImportColumn{

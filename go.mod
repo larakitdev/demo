@@ -3,7 +3,7 @@ module github.com/larakitdev/demo
 go 1.27.4
 
 require (
-	github.com/larakitdev/larakit-go v0.6.4
+	github.com/larakitdev/larakit-go v0.6.5
 	go.laravel.com v0.5.0
 )
 

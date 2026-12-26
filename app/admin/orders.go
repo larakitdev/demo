@@ -72,6 +72,7 @@ func Orders() *larakit.Resource[models.Order] {
 			larakit.Text("tracking", "Tracking").Placeholder("—").Hidden(),
 		).
 		DefaultSort("-placed_at").
+		PerPage(10, 25, 50).DefaultPerPage(10).
 		Groups(
 			larakit.GroupBy{Key: "status", Label: "Status", Collapsible: true},
 			larakit.GroupBy{Key: "customer.country", Label: "Country", Collapsible: true},
