@@ -19,6 +19,7 @@ func Customers() *larakit.Resource[models.Customer] {
 			larakit.Text("created_at", "Customer since").Date().Sortable().Toggleable(),
 		).
 		DefaultSort("name").
+		PerPage(10, 25, 50).DefaultPerPage(10).
 		Viewable().
 		AllowCreate(room[models.Customer]).
 		Form(func(in models.CustomerInput, c *models.Customer) { in.Fill(c) },

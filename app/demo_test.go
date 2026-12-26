@@ -43,6 +43,19 @@ func TestDemoPanelAndPhase5Showcase(t *testing.T) {
 		}
 	}
 
+	// The larger tables have pages of 10 and let the visitor choose more.
+	for _, name := range []string{"orders", "products", "customers"} {
+		list := c.GetJSON("/admin/api/" + name).AssertOK().JSON[map[string]any]()
+		if rows, _ := list["data"].([]any); len(rows) != 10 || list["lastPage"].(float64) < 2 {
+			t.Fatalf("%s: %d rows of %v on the first of %v pages, want 10 and more pages", name, len(rows), list["total"], list["lastPage"])
+		}
+		more := c.GetJSON("/admin/api/" + name + "?perPage=25").AssertOK().JSON[map[string]any]()
+		if rows, _ := more["data"].([]any); len(rows) != 25 {
+			t.Fatalf("%s: %d rows with perPage=25", name, len(rows))
+		}
+		t.Logf("%s: %v records", name, list["total"])
+	}
+
 	// 1. Orders: tabs, summaries, groups, exportable, infolist, relations.
 	ordersRes := byName["orders"]
 	if ordersRes == nil {
