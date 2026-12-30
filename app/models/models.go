@@ -186,8 +186,9 @@ type CategoryInput struct {
 	Name string `json:"name"`
 }
 
+// Rules leave out that the name is unique: the table's index says so, and the panel shows it under the field.
 func (f *CategoryInput) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(60), rule.Unique("categories", "name")))
+	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(60)))
 }
 
 type ProductInput struct {
@@ -287,9 +288,10 @@ type BrandInput struct {
 	Website string `json:"website"`
 }
 
+// Rules leave out that the name is unique, as those of CategoryInput do.
 func (f *BrandInput) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(60), rule.Unique("brands", "name")),
+		rule.Field(&f.Name, rule.Required, rule.Max(60)),
 		rule.Field(&f.Country, rule.Max(60)),
 		rule.Field(&f.Website, rule.Max(120)),
 	)

@@ -5,7 +5,10 @@ import (
 
 	"github.com/larakitdev/demo/app/models"
 	larakit "github.com/larakitdev/larakit-go"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/web"
 )
 
 func Categories() *larakit.Resource[models.Category] {
@@ -36,5 +39,14 @@ func addCategory(ctx context.Context, in models.CategoryInput) (larakit.Choice, 
 	}
 	c := models.Category{Name: in.Name, Position: int64(n + 1)}
 	err = model.Create(ctx, &c)
-	return larakit.Choice{Value: c.ID, Label: c.Name}, err
+	return larakit.Choice{Value: c.ID, Label: c.Name}, nameTaken(err)
+}
+
+// nameTaken puts the error of a name that is in use under the name, in the form of a new option. The panel does this
+// itself in the forms of records.
+func nameTaken(err error) error {
+	if !db.IsUniqueViolation(err) {
+		return err
+	}
+	return &web.InputError{Fields: validation.Errors{{Field: "name", Messages: []string{"This value is already in use."}}}}
 }
