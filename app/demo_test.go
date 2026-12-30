@@ -9,6 +9,7 @@ import (
 	"github.com/larakitdev/demo/app"
 	"github.com/larakitdev/demo/app/admin"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/webtest"
 )
 
 func TestDemoPanelAndPhase5Showcase(t *testing.T) {
@@ -164,5 +165,41 @@ func TestDemoPanelAndPhase5Showcase(t *testing.T) {
 	}).AssertOK().JSON[map[string]any]()
 	if actResp["message"] != "Notice dispatched: Roast batch #42" {
 		t.Fatalf("unexpected topbar action response: %v", actResp)
+	}
+}
+
+// A category and a brand can be saved without a new name, and still can't take the name of another one.
+func TestNamesOfCategoriesAndBrands(t *testing.T) {
+	c := laraveltest.New(t, app.Options(), laraveltest.Env(map[string]string{
+		"DATABASE_URL":       "sqlite::memory:",
+		"LARAKIT_DEMO_RESET": "0",
+	}))
+	c.Command("migrate").AssertSuccessful()
+	c.WithoutRedirects().PostJSON("/login", map[string]any{
+		"email":    "demo@larakit.dev",
+		"password": "password",
+	}).AssertStatus(http.StatusFound)
+
+	for name, option := range map[string]string{"categories": "category_id", "brands": "brand_id"} {
+		read := func(id int) (string, map[string]any, map[string]any) {
+			path := fmt.Sprintf("/admin/api/%s/%d", name, id)
+			record := c.GetJSON(path).AssertOK().JSON[map[string]any]()
+			return path, record, record["values"].(map[string]any)
+		}
+		path, record, values := read(1)
+		c.WithHeader("X-Larakit-Version", fmt.Sprint(record["version"])).PutJSON(path, values).AssertOK()
+
+		_, _, other := read(2)
+		path, record, values = read(1)
+		values["name"] = other["name"]
+		for what, res := range map[string]*webtest.Response{
+			"a changed record": c.WithHeader("X-Larakit-Version", fmt.Sprint(record["version"])).PutJSON(path, values),
+			"a new record":     c.PostJSON("/admin/api/"+name, values),
+			"a new option":     c.PostJSON("/admin/api/products/options/"+option, values),
+		} {
+			if res.Status != http.StatusUnprocessableEntity || !strings.Contains(string(res.Body), `"name":[`) {
+				t.Errorf("%s: %s with a name in use: %d %s", name, what, res.Status, res.Body)
+			}
+		}
 	}
 }

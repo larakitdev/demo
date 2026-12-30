@@ -38,5 +38,5 @@ func addBrand(ctx context.Context, in models.BrandInput) (larakit.Choice, error)
 	}
 	b := models.Brand{Name: in.Name, Country: in.Country, Website: in.Website}
 	err := model.Create(ctx, &b)
-	return larakit.Choice{Value: b.ID, Label: b.Name}, err
+	return larakit.Choice{Value: b.ID, Label: b.Name}, nameTaken(err)
 }
